@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -59,6 +60,52 @@
       color: #777;
       margin: 6px 0 0;
       line-height: 1.6;
+    }
+
+    /* よく使われるコード進行 */
+
+    .popular-section {
+      margin-top: 18px;
+    }
+
+    .popular-heading {
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .popular-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .popular-button {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border: 1px solid #ccc;
+      border-radius: 999px;
+      background: #fff;
+      color: #444;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+    }
+
+    .popular-button:active {
+      background: #f0f9fb;
+    }
+
+    .popular-button.active {
+      background: #e6f8fc;
+      border: 2px solid #80d8e8;
+      padding: 7px 13px;
+      color: #16434c;
+      box-shadow: 0 0 5px rgba(128, 216, 232, 0.45);
     }
 
     .settings {
@@ -227,7 +274,9 @@
     <h1>コード進行プレイヤー</h1>
 
     <label for="progressionInput">コード進行</label>
-    <input id="progressionInput" type="text" placeholder="C G Am F ／ I V vi IV" autocomplete="off">
+    <input id="progressionInput" type="text"
+      placeholder="C G Am F ／ I V vi IV"
+      autocomplete="off">
 
     <p class="input-description">
       ※ アルファベット、ローマ数字の両方の入力に対応。
@@ -236,6 +285,34 @@
       <br>
       ※ コードをスペースで区切って入力。
     </p>
+
+    <!-- よく使われるコード進行 -->
+
+    <div class="popular-section">
+      <div class="popular-heading">よく使われるコード</div>
+
+      <div class="popular-buttons">
+        <button type="button" class="popular-button"
+          data-progression="royal" aria-pressed="false">
+          王道進行
+        </button>
+
+        <button type="button" class="popular-button"
+          data-progression="canon" aria-pressed="false">
+          カノン進行
+        </button>
+
+        <button type="button" class="popular-button"
+          data-progression="komuro" aria-pressed="false">
+          小室進行
+        </button>
+
+        <button type="button" class="popular-button"
+          data-progression="marusa" aria-pressed="false">
+          丸サ進行
+        </button>
+      </div>
+    </div>
 
     <div class="settings">
 
@@ -271,7 +348,8 @@
 
       <div>
         <label for="bpmInput">BPM</label>
-        <input id="bpmInput" type="number" min="40" max="240" value="120">
+        <input id="bpmInput" type="number"
+          min="40" max="240" value="120">
       </div>
 
       <div>
@@ -303,8 +381,9 @@
       </div>
 
       <div id="progressionDisplay"></div>
-      <div id="errorMessage" role="alert" aria-live="polite"></div>
-      <div class="version">Ver.1.0.5</div>
+      <div id="errorMessage" role="alert"
+        aria-live="polite"></div>
+      <div class="version">Ver.1.0.6</div>
     </div>
 
   </div>
@@ -334,6 +413,7 @@
 
     const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
     const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
+
     const SCALE_INTERVALS = {
       major: MAJOR_SCALE,
       aeolian: MINOR_SCALE,
@@ -353,6 +433,55 @@
     const errorMessage = document.getElementById("errorMessage");
     const playButton = document.getElementById("playButton");
     const stopButton = document.getElementById("stopButton");
+
+    const popularButtons = document.querySelectorAll(
+      ".popular-button"
+    );
+
+    /*
+      定番コード進行の定義。
+
+      intervals はメジャーキーの主音からの半音数。
+      suffixes は各コードに付けるコード表記。
+      roots は進行判定に使うルート音の並び。
+    */
+
+    const POPULAR_PROGRESSIONS = {
+      royal: {
+        name: "王道進行",
+        roots: [5, 7, 4, 9],
+        intervals: [5, 7, 4, 9],
+        suffixes: ["", "", "m", "m"]
+      },
+
+      canon: {
+        name: "カノン進行",
+        roots: [0, 7, 9, 4, 5, 0, 5, 7],
+        intervals: [0, 7, 9, 4, 5, 0, 5, 7],
+        suffixes: ["", "", "m", "m", "", "", "", ""]
+      },
+
+      komuro: {
+        name: "小室進行",
+        roots: [9, 5, 7, 0],
+        intervals: [9, 5, 7, 0],
+        suffixes: ["m", "", "", ""]
+      },
+
+      marusa: {
+        name: "丸サ進行",
+
+        /* 5コード版をプリセットの基本形にする */
+        roots: [5, 4, 9, 7, 0],
+        intervals: [5, 4, 9, 7, 0],
+        suffixes: ["maj7", "7", "m7", "m7", "7"],
+
+        /* 4コード版も認識対象 */
+        alternativeRoots: [
+          [5, 4, 9, 0]
+        ]
+      }
+    };
 
     let audioContext = null;
     let piano = null;
@@ -590,7 +719,6 @@
       return (key.root + scale[(degree - 1) % 7]) % 12;
     }
 
-    /* ローマ数字のコード名を作る */
     function getRomanChordName(root, suffix, isLower) {
       let displaySuffix = suffix;
 
@@ -673,10 +801,6 @@
       };
     }
 
-    /*
-      アラビア数字をダイアトニックコードに変換する。
-      末尾の m は明示的なマイナー指定として扱う。
-    */
     function parseArabicDegree(token) {
       const match = token.match(/^([1-7])(.*)$/);
 
@@ -702,25 +826,18 @@
         }
       }
 
-      /*
-        末尾の m は明示的なマイナー指定。
-        例：1m → Im → Cm
-      */
       return parseRoman(roman + suffix);
     }
 
     function parseToken(token) {
-      /* 通常のコード名を優先 */
       const chordName = parseChordName(token);
 
       if (chordName) return chordName;
 
-      /* ローマ数字 */
       const roman = parseRoman(token);
 
       if (roman) return roman;
 
-      /* アラビア数字 */
       const arabic = parseArabicDegree(token);
 
       if (arabic) return arabic;
@@ -753,6 +870,107 @@
       return chords;
     }
 
+    /*
+      定番進行の判定。
+
+      コードの種類・テンション・セブンスなどは無視し、
+      ルート音の並びだけを比較する。
+
+      判定基準は現在選択中のキーのメジャースケール。
+    */
+
+    function matchesRoots(actualRoots, expectedRoots) {
+      if (actualRoots.length !== expectedRoots.length) {
+        return false;
+      }
+
+      const keyRoot = normalizeNote(keySelect.value);
+
+      return actualRoots.every((root, index) => {
+        const relativeRoot = (root - keyRoot + 12) % 12;
+
+        return relativeRoot === expectedRoots[index];
+      });
+    }
+
+    function updatePopularButtons() {
+      popularButtons.forEach(button => {
+        button.classList.remove("active");
+        button.setAttribute("aria-pressed", "false");
+      });
+
+      if (!input.value.trim()) return;
+
+      try {
+        const chords = parseProgression();
+
+        if (chords.length === 0) return;
+
+        const actualRoots = chords.map(chord => chord.root);
+
+        for (const [id, progression] of Object.entries(
+          POPULAR_PROGRESSIONS
+        )) {
+          let matched = matchesRoots(
+            actualRoots,
+            progression.roots
+          );
+
+          if (!matched && progression.alternativeRoots) {
+            matched = progression.alternativeRoots.some(
+              alternative => matchesRoots(actualRoots, alternative)
+            );
+          }
+
+          if (matched) {
+            const button = document.querySelector(
+              `.popular-button[data-progression="${id}"]`
+            );
+
+            if (button) {
+              button.classList.add("active");
+              button.setAttribute("aria-pressed", "true");
+            }
+          }
+        }
+
+      } catch (error) {
+        /* 入力が不完全・不正な場合は全ボタン消灯 */
+      }
+    }
+
+    /*
+      現在のキーを基準にコード名を作成する。
+      プリセット選択時に使用。
+    */
+
+    function generatePopularProgression(id) {
+      const progression = POPULAR_PROGRESSIONS[id];
+
+      if (!progression) return "";
+
+      const keyRoot = normalizeNote(keySelect.value);
+
+      return progression.intervals.map((interval, index) => {
+        const root = (keyRoot + interval) % 12;
+
+        return NOTE_NAMES[root] + progression.suffixes[index];
+      }).join(" ");
+    }
+
+    function selectPopularProgression(id) {
+      const generated = generatePopularProgression(id);
+
+      if (!generated) return;
+
+      input.value = generated;
+
+      clearError();
+      renderProgression();
+      updateButtonState();
+      updatePopularButtons();
+    }
+
     function renderProgression() {
       display.innerHTML = "";
       clearError();
@@ -766,11 +984,14 @@
           item.textContent = chord.name || NOTE_NAMES[chord.root];
           display.appendChild(item);
         });
+
       } catch (error) {
         showError(
           "入力内容を変換できませんでした。\n" + error.message
         );
       }
+
+      updatePopularButtons();
     }
 
     function renderChordNames(chords) {
@@ -927,6 +1148,7 @@
         chords = parseProgression();
 
         if (chords.length === 0) return;
+
       } catch (error) {
         showError(
           "入力内容を変換できませんでした。\n" + error.message
@@ -966,6 +1188,7 @@
 
             if (stopRequested) break;
           }
+
         } while (loopCheckbox.checked && !stopRequested);
 
       } catch (error) {
@@ -977,6 +1200,7 @@
             "入力内容や音源の読み込み状態を確認して、もう一度お試しください。"
           );
         }
+
       } finally {
         isPlaying = false;
         stopRequested = false;
@@ -998,6 +1222,8 @@
       }
     }
 
+    /* イベント設定 */
+
     input.addEventListener("input", () => {
       if (input.value.trim() === "" && isPlaying) {
         stopPlayback();
@@ -1007,16 +1233,30 @@
       updateButtonState();
     });
 
-    keySelect.addEventListener("change", renderProgression);
-    scaleSelect.addEventListener("change", renderProgression);
+    popularButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        selectPopularProgression(
+          button.dataset.progression
+        );
+      });
+    });
+
+    keySelect.addEventListener("change", () => {
+      renderProgression();
+    });
+
+    scaleSelect.addEventListener("change", () => {
+      renderProgression();
+    });
 
     playButton.addEventListener("click", startPlayback);
     stopButton.addEventListener("click", stopPlayback);
 
     renderProgression();
     updateButtonState();
+    updatePopularButtons();
+
   </script>
 
 </body>
-
 </html>
