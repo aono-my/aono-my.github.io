@@ -272,7 +272,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 96px;
+      min-height: 120px;
     }
 
     .note-names {
@@ -293,26 +293,26 @@
 
     .keyboard-wrapper {
       width: 100%;
-      height: 96px;
+      height: 120px;
       overflow: hidden;
     }
 
     .keyboard-wrapper .instrument-visual {
       display: block;
       width: 100%;
-      height: 96px;
+      height: 120px;
     }
 
     .guitar-wrapper {
       width: 100%;
-      height: 96px;
+      height: 120px;
       overflow: hidden;
     }
 
     .guitar-wrapper .instrument-visual {
       display: block;
       width: 100%;
-      height: 96px;
+      height: 120px;
     }
 
     #errorMessage {
@@ -1198,7 +1198,7 @@
 
       const whiteWidth = 24;
       const blackWidth = 14;
-      const height = 96;
+      const height = 120;
       const totalWidth = whiteKeys.length * whiteWidth;
 
       let svg = `
@@ -1395,11 +1395,11 @@
       const baseFret = lowestFret > 4 ? lowestFret : 1;
 
       const width = 520;
-      const height = 96;
+      const height = 120;
       const left = 44;
       const right = 516;
-      const top = 8;
-      const bottom = 88;
+      const top = 12;
+      const bottom = 108;
       const stringGap = (bottom - top) / 5;
       const fretGap = (right - left) / 5;
 
@@ -1460,10 +1460,7 @@
 
         const displayedFret = fret - baseFret + 1;
         const x = left + (displayedFret - 0.5) * fretGap;
-        const edgeInset = 10.5;
-        const y = top + stringIndex * stringGap +
-          (stringIndex === 0 ? edgeInset :
-            stringIndex === 5 ? -edgeInset : 0);
+        const y = top + stringIndex * stringGap;
         const noteName = noteNames[stringIndex];
 
         svg += `
