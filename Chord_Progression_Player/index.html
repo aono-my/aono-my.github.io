@@ -1199,6 +1199,8 @@
       const whiteWidth = 24;
       const blackWidth = 14;
       const height = 120;
+      const keyTop = 12;
+      const keyHeight = 96;
       const totalWidth = whiteKeys.length * whiteWidth;
 
       let svg = `
@@ -1217,9 +1219,9 @@
         svg += `
           <rect
             x="${x}"
-            y="0"
+            y="${keyTop}"
             width="${whiteWidth}"
-            height="${height}"
+            height="${keyHeight}"
             fill="${fill}"
             stroke="#888"
             stroke-width="0.8"
@@ -1230,7 +1232,7 @@
           svg += `
             <text
               x="${x + whiteWidth / 2}"
-              y="83"
+              y="${keyTop + keyHeight - 13}"
               text-anchor="middle"
               font-size="10"
               font-weight="600"
@@ -1251,7 +1253,7 @@
         svg += `
           <rect
             x="${x}"
-            y="0"
+            y="${keyTop}"
             width="${blackWidth}"
             height="59"
             rx="1.5"
@@ -1263,7 +1265,7 @@
           svg += `
             <text
               x="${x + blackWidth / 2}"
-              y="43"
+              y="${keyTop + 43}"
               text-anchor="middle"
               font-size="8"
               font-weight="600"
