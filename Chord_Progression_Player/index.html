@@ -1413,12 +1413,13 @@
 
       const width = 520;
       const height = 170;
-      const left = 55;
-      const right = 495;
-      const top = 42;
+      const left = 70;
+      const right = 505;
+      const top = 38;
       const bottom = 145;
-      const stringGap = (right - left) / 5;
-      const fretGap = (bottom - top) / 5;
+      const stringGap = (bottom - top) / 5;
+      const fretGap = (right - left) / 5;
+
       const noteNames = tuning.map((openMidi, i) => {
         const fret = voicing[i];
         return fret >= 0 ? NOTE_NAMES[(openMidi + fret) % 12] : "";
@@ -1430,36 +1431,39 @@
           aria-label="ギターコードフォーム">
       `;
 
-      // フレット線
+      // フレット線（左から右へ）
       for (let fretLine = 0; fretLine <= 5; fretLine++) {
-        const y = top + fretLine * fretGap;
+        const x = left + fretLine * fretGap;
         svg += `
-          <line x1="${left}" y1="${y}" x2="${right}" y2="${y}"
-            stroke="#888" stroke-width="${fretLine === 0 && baseFret === 1 ? 4 : 1.2}" />
+          <line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"
+            stroke="#888"
+            stroke-width="${fretLine === 0 && baseFret === 1 ? 4 : 1.2}" />
         `;
       }
 
-      // 6本の弦（左から6弦〜1弦）
+      // 6本の弦（上から6弦〜1弦）
       for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
-        const x = left + stringIndex * stringGap;
+        const y = top + stringIndex * stringGap;
         svg += `
-          <line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"
-            stroke="#777" stroke-width="${1 + (5 - stringIndex) * 0.13}" />
+          <line x1="${left}" y1="${y}" x2="${right}" y2="${y}"
+            stroke="#777"
+            stroke-width="${1 + (5 - stringIndex) * 0.13}" />
         `;
       }
 
       // 開放弦・ミュート表示
       for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
-        const x = left + stringIndex * stringGap;
+        const y = top + stringIndex * stringGap;
         const fret = voicing[stringIndex];
+
         if (fret === 0) {
           svg += `
-            <circle cx="${x}" cy="20" r="6.5" fill="none"
+            <circle cx="48" cy="${y}" r="6.5" fill="none"
               stroke="#80d8e8" stroke-width="2.5" />
           `;
         } else if (fret < 0) {
           svg += `
-            <path d="M ${x - 5} 15 L ${x + 5} 25 M ${x + 5} 15 L ${x - 5} 25"
+            <path d="M 43 ${y - 5} L 53 ${y + 5} M 53 ${y - 5} L 43 ${y + 5}"
               stroke="#777" stroke-width="2" stroke-linecap="round" />
           `;
         }
@@ -1470,9 +1474,9 @@
         const fret = voicing[stringIndex];
         if (fret <= 0) continue;
 
-        const x = left + stringIndex * stringGap;
         const displayedFret = fret - baseFret + 1;
-        const y = top + (displayedFret - 0.5) * fretGap;
+        const x = left + (displayedFret - 0.5) * fretGap;
+        const y = top + stringIndex * stringGap;
         const noteName = noteNames[stringIndex];
 
         svg += `
@@ -1484,7 +1488,7 @@
 
       if (baseFret > 1) {
         svg += `
-          <text x="12" y="${top + fretGap * 0.65}"
+          <text x="${left - 18}" y="${top - 12}"
             font-size="11" fill="#555">${baseFret}fr</text>
         `;
       }
@@ -1496,10 +1500,6 @@
       wrapper.innerHTML = svg;
       detailDisplay.appendChild(wrapper);
     }
-
-    /*
-      選択中のコードに応じて表示を更新する。
-    */
 
     function renderDetailDisplay() {
       detailDisplay.innerHTML = "";
