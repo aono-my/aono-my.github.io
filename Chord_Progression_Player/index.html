@@ -1304,114 +1304,191 @@
     }
 
     /*
-      ギター指板の描画。
-
-      標準チューニング：
-      6弦 E2 / 5弦 A2 / 4弦 D3
-      3弦 G3 / 2弦 B3 / 1弦 E4
-
-      指板上の音名は構成音のピッチクラスと照合する。
+      ギターコードダイアグラム。
+      標準チューニング：6弦 E2 / 5弦 A2 / 4弦 D3
+                       3弦 G3 / 2弦 B3 / 1弦 E4
+      U-FRET風に、押弦位置を水色、開放弦を○、ミュート弦を×で表示。
     */
 
-    function renderGuitarFretboard(notes) {
-      const pitchClasses = new Set(
-        notes.map(midi => midi % 12)
+    function findGuitarVoicing(chord) {
+      const tuning = [40, 45, 50, 55, 59, 64];
+      const targetNotes = new Set(
+        chord.intervals.map(interval => (chord.root + interval) % 12)
       );
+      targetNotes.add(chord.bass);
 
-      const tuning = [
-        40, 45, 50, 55, 59, 64
-      ];
+      const options = tuning.map(openMidi => {
+        const frets = [-1];
+        for (let fret = 0; fret <= 12; fret++) {
+          if (targetNotes.has((openMidi + fret) % 12)) {
+            frets.push(fret);
+          }
+        }
+        return frets;
+      });
+
+      let best = null;
+      let bestScore = -Infinity;
+      const current = Array(6).fill(-1);
+
+      function evaluate() {
+        const played = [];
+        const covered = new Set();
+        let minFret = Infinity;
+        let maxFret = 0;
+        let fretTotal = 0;
+        let openCount = 0;
+
+        current.forEach((fret, stringIndex) => {
+          if (fret < 0) return;
+          const midi = tuning[stringIndex] + fret;
+          played.push({ stringIndex, fret, midi });
+          covered.add(midi % 12);
+          if (fret === 0) {
+            openCount++;
+          } else {
+            minFret = Math.min(minFret, fret);
+            maxFret = Math.max(maxFret, fret);
+            fretTotal += fret;
+          }
+        });
+
+        if (played.length < 3) return;
+        if (minFret !== Infinity && maxFret - minFret > 4) return;
+
+        const lowest = played.reduce((a, b) => a.midi < b.midi ? a : b);
+        const bassMatch = lowest.midi % 12 === chord.bass;
+        const rootPresent = covered.has(chord.root);
+        const coverage = covered.size;
+        const span = minFret === Infinity ? 0 : maxFret - minFret;
+
+        // 構成音をできるだけ含み、指定ベース音を低音に置き、
+        // 開放弦・低いフレットを優先する。
+        const score =
+          coverage * 100 +
+          (bassMatch ? 90 : 0) +
+          (rootPresent ? 35 : 0) +
+          played.length * 10 +
+          openCount * 4 -
+          span * 8 -
+          fretTotal * 0.7 -
+          (minFret === Infinity ? 0 : minFret * 0.5);
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = current.slice();
+        }
+      }
+
+      function search(stringIndex, minFret, maxFret) {
+        if (stringIndex === 6) {
+          evaluate();
+          return;
+        }
+
+        for (const fret of options[stringIndex]) {
+          let nextMin = minFret;
+          let nextMax = maxFret;
+
+          if (fret > 0) {
+            nextMin = Math.min(nextMin, fret);
+            nextMax = Math.max(nextMax, fret);
+            if (nextMax - nextMin > 4) continue;
+          }
+
+          current[stringIndex] = fret;
+          search(stringIndex + 1, nextMin, nextMax);
+        }
+      }
+
+      search(0, Infinity, 0);
+
+      return best || [-1, -1, -1, -1, -1, -1];
+    }
+
+    function renderGuitarFretboard(chord) {
+      const tuning = [40, 45, 50, 55, 59, 64];
+      const voicing = findGuitarVoicing(chord);
+      const fretted = voicing.filter(fret => fret > 0);
+      const lowestFret = fretted.length ? Math.min(...fretted) : 1;
+      const baseFret = lowestFret > 4 ? lowestFret : 1;
 
       const width = 520;
-      const height = 150;
-
-      const left = 27;
-      const right = 510;
-      const spacing = (right - left) / 12;
-
-      const stringTop = 22;
-      const stringSpacing = 22;
+      const height = 170;
+      const left = 55;
+      const right = 495;
+      const top = 42;
+      const bottom = 145;
+      const stringGap = (right - left) / 5;
+      const fretGap = (bottom - top) / 5;
+      const noteNames = tuning.map((openMidi, i) => {
+        const fret = voicing[i];
+        return fret >= 0 ? NOTE_NAMES[(openMidi + fret) % 12] : "";
+      });
 
       let svg = `
-        <svg
-          class="instrument-visual"
-          viewBox="0 0 ${width} ${height}"
-          xmlns="http://www.w3.org/2000/svg">
+        <svg class="instrument-visual" viewBox="0 0 ${width} ${height}"
+          xmlns="http://www.w3.org/2000/svg" role="img"
+          aria-label="ギターコードフォーム">
       `;
 
-      /* フレット */
-
-      for (let fret = 0; fret <= 12; fret++) {
-        const x = left + fret * spacing;
-
+      // フレット線
+      for (let fretLine = 0; fretLine <= 5; fretLine++) {
+        const y = top + fretLine * fretGap;
         svg += `
-          <line
-            x1="${x}"
-            y1="${stringTop - 5}"
-            x2="${x}"
-            y2="${stringTop + stringSpacing * 5 + 5}"
-            stroke="#999"
-            stroke-width="${fret === 0 ? 3 : 1}"
-            opacity="0.8"
-          />
+          <line x1="${left}" y1="${y}" x2="${right}" y2="${y}"
+            stroke="#888" stroke-width="${fretLine === 0 && baseFret === 1 ? 4 : 1.2}" />
         `;
       }
 
-      /* 弦 */
-
+      // 6本の弦（左から6弦〜1弦）
       for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
-        const y = stringTop + stringIndex * stringSpacing;
-
+        const x = left + stringIndex * stringGap;
         svg += `
-          <line
-            x1="${left}"
-            y1="${y}"
-            x2="${right}"
-            y2="${y}"
-            stroke="#777"
-            stroke-width="${1 + (5 - stringIndex) * 0.16}"
-            opacity="0.9"
-          />
+          <line x1="${x}" y1="${top}" x2="${x}" y2="${bottom}"
+            stroke="#777" stroke-width="${1 + (5 - stringIndex) * 0.13}" />
         `;
       }
 
-      /* 構成音のハイライト */
-
+      // 開放弦・ミュート表示
       for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
-        const openMidi = tuning[stringIndex];
-        const y = stringTop + stringIndex * stringSpacing;
-
-        for (let fret = 0; fret <= 12; fret++) {
-          const midi = openMidi + fret;
-          const pitchClass = midi % 12;
-
-          if (!pitchClasses.has(pitchClass)) continue;
-
-          const x = fret === 0
-            ? left - 13
-            : left + (fret - 0.5) * spacing;
-
-          const noteName = NOTE_NAMES[pitchClass];
-
+        const x = left + stringIndex * stringGap;
+        const fret = voicing[stringIndex];
+        if (fret === 0) {
           svg += `
-            <circle
-              cx="${x}"
-              cy="${y}"
-              r="9"
-              fill="#80d8e8"
-            />
-
-            <text
-              x="${x}"
-              y="${y + 3}"
-              text-anchor="middle"
-              font-size="8"
-              font-weight="600"
-              fill="#16434c">
-              ${noteName}
-            </text>
+            <circle cx="${x}" cy="20" r="6.5" fill="none"
+              stroke="#80d8e8" stroke-width="2.5" />
+          `;
+        } else if (fret < 0) {
+          svg += `
+            <path d="M ${x - 5} 15 L ${x + 5} 25 M ${x + 5} 15 L ${x - 5} 25"
+              stroke="#777" stroke-width="2" stroke-linecap="round" />
           `;
         }
+      }
+
+      // 押弦位置（水色）
+      for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+        const fret = voicing[stringIndex];
+        if (fret <= 0) continue;
+
+        const x = left + stringIndex * stringGap;
+        const displayedFret = fret - baseFret + 1;
+        const y = top + (displayedFret - 0.5) * fretGap;
+        const noteName = noteNames[stringIndex];
+
+        svg += `
+          <circle cx="${x}" cy="${y}" r="10.5" fill="#80d8e8" />
+          <text x="${x}" y="${y + 3.5}" text-anchor="middle"
+            font-size="9" font-weight="700" fill="#16434c">${noteName}</text>
+        `;
+      }
+
+      if (baseFret > 1) {
+        svg += `
+          <text x="12" y="${top + fretGap * 0.65}"
+            font-size="11" fill="#555">${baseFret}fr</text>
+        `;
       }
 
       svg += `</svg>`;
@@ -1419,7 +1496,6 @@
       const wrapper = document.createElement("div");
       wrapper.className = "guitar-wrapper";
       wrapper.innerHTML = svg;
-
       detailDisplay.appendChild(wrapper);
     }
 
@@ -1448,7 +1524,7 @@
       if (instrumentSelect.value === "acoustic_grand_piano") {
         renderPianoKeyboard(notes);
       } else {
-        renderGuitarFretboard(notes);
+        renderGuitarFretboard(chord);
       }
     }
 
