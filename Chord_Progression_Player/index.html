@@ -676,8 +676,8 @@
             </svg>
           </button>
           <button type="button" id="exportMidiButton"
-            aria-label="MIDIダウンロード（Ver.1.1.0予定）"
-            title="MIDIダウンロード（Ver.1.1.0予定）" disabled>
+            aria-label="MIDIファイルをダウンロード"
+            title="MIDIファイルをダウンロード">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
               <path d="M5 15v5h14v-5" />
@@ -703,7 +703,7 @@
       <div id="errorMessage" role="alert"
         aria-live="polite"></div>
 
-      <div class="version">Ver.1.0.9</div>
+      <div class="version">Ver.1.1.0</div>
     </div>
 
   </div>
@@ -769,6 +769,7 @@
     const copyProgressionStatus = document.getElementById(
       "copyProgressionStatus"
     );
+    const exportMidiButton = document.getElementById("exportMidiButton");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
@@ -914,6 +915,7 @@
 
       progressionCopyControls.hidden = !hasDisplayedChords;
       copyProgressionButton.disabled = !hasDisplayedChords;
+      exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
     }
 
@@ -949,6 +951,125 @@
         copyProgressionStatus.textContent = "";
         copyStatusTimer = null;
       }, 1800);
+    }
+
+    function encodeVariableLength(value) {
+      let remaining = Math.max(0, Math.floor(value));
+      const bytes = [remaining & 0x7f];
+
+      while ((remaining >>= 7) > 0) {
+        bytes.unshift((remaining & 0x7f) | 0x80);
+      }
+
+      return bytes;
+    }
+
+    function encodeMidiText(text) {
+      const encoded = new TextEncoder().encode(text);
+      return [0xff, 0x03, ...encodeVariableLength(encoded.length), ...encoded];
+    }
+
+    function concatByteArrays(...arrays) {
+      const length = arrays.reduce((sum, array) => sum + array.length, 0);
+      const result = new Uint8Array(length);
+      let offset = 0;
+
+      arrays.forEach(array => {
+        result.set(array, offset);
+        offset += array.length;
+      });
+
+      return result;
+    }
+
+    function buildMidiFile(chords, beats, bpm) {
+      const ticksPerBeat = 480;
+      const microsecondsPerBeat = Math.round(60000000 / bpm);
+      const trackEvents = [];
+      let chordStartTick = 0;
+
+      chords.forEach((chord, chordIndex) => {
+        const chordDuration = (beats[chordIndex] || 4) * ticksPerBeat;
+        const chordEndTick = chordStartTick + chordDuration;
+
+        getChordMidiNotes(chord).forEach(note => {
+          trackEvents.push({
+            tick: chordStartTick,
+            priority: 1,
+            data: [0x90, note, 96]
+          });
+          trackEvents.push({
+            tick: chordEndTick,
+            priority: 0,
+            data: [0x80, note, 0]
+          });
+        });
+
+        chordStartTick = chordEndTick;
+      });
+
+      trackEvents.sort((a, b) =>
+        a.tick - b.tick || a.priority - b.priority
+      );
+
+      const track = [
+        0x00, ...encodeMidiText("Chord Progression Player"),
+        0x00, 0xff, 0x51, 0x03,
+        (microsecondsPerBeat >> 16) & 0xff,
+        (microsecondsPerBeat >> 8) & 0xff,
+        microsecondsPerBeat & 0xff,
+        0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08
+      ];
+      let previousTick = 0;
+
+      trackEvents.forEach(event => {
+        track.push(
+          ...encodeVariableLength(event.tick - previousTick),
+          ...event.data
+        );
+        previousTick = event.tick;
+      });
+
+      track.push(0x00, 0xff, 0x2f, 0x00);
+
+      const trackChunk = [
+        0x4d, 0x54, 0x72, 0x6b,
+        (track.length >>> 24) & 0xff,
+        (track.length >>> 16) & 0xff,
+        (track.length >>> 8) & 0xff,
+        track.length & 0xff,
+        ...track
+      ];
+      const headerChunk = [
+        0x4d, 0x54, 0x68, 0x64,
+        0x00, 0x00, 0x00, 0x06,
+        0x00, 0x00, 0x00, 0x01,
+        (ticksPerBeat >> 8) & 0xff,
+        ticksPerBeat & 0xff
+      ];
+
+      return concatByteArrays(headerChunk, trackChunk);
+    }
+
+    function downloadMidiFile() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      const bpm = Math.max(
+        40,
+        Math.min(240, Number(bpmInput.value) || 120)
+      );
+      const midiData = buildMidiFile(
+        currentChords,
+        chordBeats,
+        bpm
+      );
+      const midiBlob = new Blob([midiData], { type: "audio/midi" });
+      const downloadUrl = URL.createObjectURL(midiBlob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = "chord-progression.mid";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
     }
 
     function updateButtonState() {
@@ -2329,6 +2450,7 @@
       "click",
       copyDisplayedProgression
     );
+    exportMidiButton.addEventListener("click", downloadMidiFile);
     resetBeatsButton.addEventListener("click", resetAllChordBeats);
 
     document.addEventListener("click", event => {
