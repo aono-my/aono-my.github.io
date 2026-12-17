@@ -544,7 +544,7 @@
     <div class="progression-section">
       <div class="progression-heading">
         <h2>コード進行</h2>
-        <div class="progression-copy-controls">
+        <div class="progression-copy-controls" id="progressionCopyControls" hidden>
           <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
           <button type="button" id="copyProgressionButton"
             aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
@@ -647,6 +647,9 @@
     );
     const copyProgressionStatus = document.getElementById(
       "copyProgressionStatus"
+    );
+    const progressionCopyControls = document.getElementById(
+      "progressionCopyControls"
     );
     const noteDisplay = document.getElementById("noteDisplay");
     const instrumentDisplay = document.getElementById("instrumentDisplay");
@@ -754,7 +757,11 @@
     }
 
     function updateCopyButtonState() {
-      copyProgressionButton.disabled = currentChords.length === 0;
+      const hasDisplayedChords =
+        display.querySelectorAll(".chord-item").length > 0;
+
+      progressionCopyControls.hidden = !hasDisplayedChords;
+      copyProgressionButton.disabled = !hasDisplayedChords;
     }
 
     async function copyDisplayedProgression() {
