@@ -216,6 +216,12 @@
       gap: 6px;
     }
 
+    .progression-title-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .progression-copy-controls[hidden] {
       display: none;
     }
@@ -223,6 +229,32 @@
     .progression-heading h2 {
       margin: 0;
       font-size: 18px;
+    }
+
+    #resetBeatsButton {
+      padding: 3px 6px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #888;
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #resetBeatsButton:hover:not(:disabled) {
+      background: #f1f1f1;
+      color: #555;
+    }
+
+    #resetBeatsButton:focus-visible {
+      outline: 2px solid #80d8e8;
+      outline-offset: 2px;
+    }
+
+    #resetBeatsButton:disabled {
+      color: #bbb;
+      cursor: default;
     }
 
     #progressionDisplay {
@@ -633,7 +665,11 @@
 
     <div class="progression-section">
       <div class="progression-heading">
-        <h2>コード進行</h2>
+        <div class="progression-title-actions">
+          <h2>コード進行</h2>
+          <button type="button" id="resetBeatsButton" disabled
+            title="全てのコードを4拍に戻す">↻ リセット</button>
+        </div>
         <div class="progression-copy-controls" id="progressionCopyControls" hidden>
           <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
           <button type="button" id="copyProgressionButton"
@@ -738,6 +774,7 @@
     const copyProgressionStatus = document.getElementById(
       "copyProgressionStatus"
     );
+    const resetBeatsButton = document.getElementById("resetBeatsButton");
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
     );
@@ -882,6 +919,18 @@
 
       progressionCopyControls.hidden = !hasDisplayedChords;
       copyProgressionButton.disabled = !hasDisplayedChords;
+      resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
+    }
+
+    function resetAllChordBeats() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      chordBeats = currentChords.map(() => 4);
+      beatMemory = createBeatMemory(currentChords, chordBeats);
+      playbackProgress = currentChords.map(() => 0);
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
     }
 
     async function copyDisplayedProgression() {
@@ -2113,6 +2162,7 @@
       const beatDuration = 60 / bpm;
 
       isPlaying = true;
+      updateCopyButtonState();
       stopRequested = false;
       playbackProgress = chords.map(() => 0);
       playbackChordIndex = -1;
@@ -2185,6 +2235,7 @@
 
       } finally {
         isPlaying = false;
+        updateCopyButtonState();
         stopRequested = false;
 
         if (playbackTimer) {
@@ -2283,6 +2334,7 @@
       "click",
       copyDisplayedProgression
     );
+    resetBeatsButton.addEventListener("click", resetAllChordBeats);
 
     document.addEventListener("click", event => {
       if (event.target.closest(".chord-card")) return;
