@@ -231,7 +231,9 @@
       border-radius: 8px;
     }
 
-    #copyProgressionButton {
+    #copyProgressionButton,
+    #exportMidiButton {
+      visibility: hidden;
       display: grid;
       place-items: center;
       width: 30px;
@@ -244,22 +246,26 @@
       cursor: pointer;
     }
 
-    #copyProgressionButton:hover:not(:disabled) {
+    #copyProgressionButton:hover:not(:disabled),
+    #exportMidiButton:hover:not(:disabled) {
       background: #f1f1f1;
       color: #444;
     }
 
-    #copyProgressionButton:focus-visible {
+    #copyProgressionButton:focus-visible,
+    #exportMidiButton:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
     }
 
-    #copyProgressionButton:disabled {
+    #copyProgressionButton:disabled,
+    #exportMidiButton:disabled {
       color: #bbb;
       cursor: default;
     }
 
-    #copyProgressionButton svg {
+    #copyProgressionButton svg,
+    #exportMidiButton svg {
       width: 19px;
       height: 19px;
       fill: none;
@@ -545,6 +551,15 @@
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <rect x="8" y="8" width="12" height="13" rx="2" />
               <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
+            </svg>
+          </button>
+          <button type="button" id="exportMidiButton" aria-hidden="true"
+            tabindex="-1"
+            aria-label="MIDI出力（Ver.1.1.0予定）"
+            title="MIDI出力（Ver.1.1.0予定）" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 15V3m0 0L8 7m4-4 4 4" />
+              <path d="M5 12v8h14v-8" />
             </svg>
           </button>
         </div>
