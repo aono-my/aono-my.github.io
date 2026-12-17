@@ -1460,7 +1460,10 @@
 
         const displayedFret = fret - baseFret + 1;
         const x = left + (displayedFret - 0.5) * fretGap;
-        const y = top + stringIndex * stringGap;
+        const edgeInset = 10.5;
+        const y = top + stringIndex * stringGap +
+          (stringIndex === 0 ? edgeInset :
+            stringIndex === 5 ? -edgeInset : 0);
         const noteName = noteNames[stringIndex];
 
         svg += `
