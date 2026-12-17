@@ -1755,7 +1755,8 @@
           "active",
           i === index
         );
-        card.querySelector(".chord-beat-controls").hidden = i !== index;
+        card.querySelector(".chord-beat-controls").hidden =
+          isPlaying || i !== index;
       });
 
       renderDetailDisplay();
@@ -1847,7 +1848,7 @@
 
         const controls = document.createElement("div");
         controls.className = "chord-beat-controls";
-        controls.hidden = index !== selectedChordIndex;
+        controls.hidden = isPlaying || index !== selectedChordIndex;
 
         const decrement = document.createElement("button");
         decrement.type = "button";
@@ -2081,6 +2082,10 @@
       playbackProgress = chords.map(() => 0);
       playbackChordIndex = -1;
       playbackBeatIndex = -1;
+      display.querySelectorAll(".chord-beat-controls")
+        .forEach(controls => {
+          controls.hidden = true;
+        });
       display.querySelectorAll(".chord-beat-controls button")
         .forEach(button => {
           button.disabled = true;
@@ -2243,6 +2248,14 @@
       "click",
       copyDisplayedProgression
     );
+
+    document.addEventListener("click", event => {
+      if (event.target.closest(".chord-card")) return;
+
+      display.querySelectorAll(".chord-beat-controls").forEach(controls => {
+        controls.hidden = true;
+      });
+    });
 
     playButton.addEventListener("click", startPlayback);
     stopButton.addEventListener("click", stopPlayback);
