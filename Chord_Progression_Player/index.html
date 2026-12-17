@@ -1762,6 +1762,7 @@
     }
 
     function adjustChordBeats(index, change) {
+      if (isPlaying) return;
       if (index < 0 || index >= chordBeats.length) return;
 
       chordBeats[index] = Math.max(
@@ -1852,7 +1853,7 @@
         decrement.type = "button";
         decrement.textContent = "−";
         decrement.setAttribute("aria-label", "拍数を1拍減らす");
-        decrement.disabled = beatCount <= 1;
+        decrement.disabled = isPlaying || beatCount <= 1;
         decrement.addEventListener("click", () => {
           adjustChordBeats(index, -1);
         });
@@ -1865,7 +1866,7 @@
         increment.type = "button";
         increment.textContent = "+";
         increment.setAttribute("aria-label", "拍数を1拍増やす");
-        increment.disabled = beatCount >= 16;
+        increment.disabled = isPlaying || beatCount >= 16;
         increment.addEventListener("click", () => {
           adjustChordBeats(index, 1);
         });
@@ -2080,6 +2081,10 @@
       playbackProgress = chords.map(() => 0);
       playbackChordIndex = -1;
       playbackBeatIndex = -1;
+      display.querySelectorAll(".chord-beat-controls button")
+        .forEach(button => {
+          button.disabled = true;
+        });
 
       playButton.textContent = "再生中";
       updateButtonState();
@@ -2152,6 +2157,16 @@
 
         playButton.textContent = "再生";
         updateButtonState();
+        display.querySelectorAll(".chord-beat-controls button")
+          .forEach(button => {
+            const cardIndex = [...display.querySelectorAll(".chord-card")]
+              .indexOf(button.closest(".chord-card"));
+            const beatCount = chordBeats[cardIndex] || 4;
+            const isDecrement = button.textContent.trim() === "−";
+            button.disabled = isDecrement
+              ? beatCount <= 1
+              : beatCount >= 16;
+          });
 
         selectedChordIndex = -1;
         display.querySelectorAll(".chord-card").forEach(card => {
