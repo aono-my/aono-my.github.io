@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -542,6 +541,14 @@
     let waitResolve = null;
     let activeSources = [];
 
+    /*
+      プリセット選択状態。
+
+      ボタンから選択した進行のIDを保持する。
+      null の場合はキー変更による自動移調を行わない。
+    */
+    let selectedPopularId = null;
+
     function showError(message) {
       errorMessage.textContent =
         message +
@@ -991,7 +998,7 @@
 
     /*
       現在のキーを基準にコード名を作成する。
-      プリセット選択時に使用。
+      プリセット選択時・キー変更時に使用。
     */
 
     function generatePopularProgression(id) {
@@ -1008,10 +1015,19 @@
       }).join(" ");
     }
 
+    /*
+      定番進行ボタンから選択した場合。
+
+      選択したIDを保存することで、
+      キー変更時の自動移調を可能にする。
+    */
+
     function selectPopularProgression(id) {
       const generated = generatePopularProgression(id);
 
       if (!generated) return;
+
+      selectedPopularId = id;
 
       input.value = generated;
 
@@ -1274,7 +1290,17 @@
 
     /* イベント設定 */
 
+    /*
+      入力欄を直接編集した場合、
+      プリセットとの連動を解除する。
+
+      手入力で定番進行と一致しても、
+      自動移調の対象にはしない。
+    */
+
     input.addEventListener("input", () => {
+      selectedPopularId = null;
+
       if (input.value.trim() === "" && isPlaying) {
         stopPlayback();
       }
@@ -1291,8 +1317,29 @@
       });
     });
 
+    /*
+      キー変更時。
+
+      プリセットボタンから選択した進行だけを
+      新しいキーに合わせて自動移調する。
+
+      手入力の場合はコードを変更しない。
+    */
+
     keySelect.addEventListener("change", () => {
+      if (selectedPopularId !== null) {
+        const generated = generatePopularProgression(
+          selectedPopularId
+        );
+
+        if (generated) {
+          input.value = generated;
+        }
+      }
+
       renderProgression();
+      updateButtonState();
+      updatePopularButtons();
     });
 
     scaleSelect.addEventListener("change", () => {
