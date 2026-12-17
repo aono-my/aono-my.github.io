@@ -299,7 +299,14 @@
 
     .keyboard-wrapper {
       width: 100%;
+      height: 96px;
       overflow: hidden;
+    }
+
+    .keyboard-wrapper .instrument-visual {
+      display: block;
+      width: 100%;
+      height: 96px;
     }
 
     .guitar-wrapper {
@@ -504,7 +511,7 @@
       <div id="errorMessage" role="alert"
         aria-live="polite"></div>
 
-      <div class="version">Ver.1.0.6</div>
+      <div class="version">Ver.1.0.7</div>
     </div>
 
   </div>
@@ -1165,16 +1172,15 @@
     */
 
     function renderPianoKeyboard(notes) {
+      /*
+        鍵盤の表示範囲をC2〜B5の4オクターブに固定する。
+        コードの音域や構成音数によって鍵盤の幅・高さが変わらない。
+      */
       const uniqueNotes = [...new Set(notes)];
-
-      const minNote = Math.min(...uniqueNotes);
-      const maxNote = Math.max(...uniqueNotes);
-
-      const startMidi = Math.floor(minNote / 12) * 12;
-      const endMidi = (Math.floor(maxNote / 12) + 1) * 12;
+      const startMidi = 36; // C2
+      const endMidi = 84;   // C6（範囲の終端。C2〜B5を表示）
 
       const whitePitchClasses = [0, 2, 4, 5, 7, 9, 11];
-
       const whiteKeys = [];
       const blackKeys = [];
       const keyPositions = new Map();
@@ -1197,11 +1203,8 @@
           });
 
           whiteIndex++;
-
         } else {
-          const previousWhite = midi - 1;
-          const previousPosition = keyPositions.get(previousWhite);
-
+          const previousPosition = keyPositions.get(midi - 1);
           if (!previousPosition) continue;
 
           blackKeys.push({
@@ -1226,10 +1229,8 @@
       `;
 
       /* 白鍵 */
-
       whiteKeys.forEach(key => {
         const x = key.index * whiteWidth;
-
         const fill = key.active ? "#80d8e8" : "#ffffff";
 
         svg += `
@@ -1260,11 +1261,9 @@
       });
 
       /* 黒鍵 */
-
       blackKeys.forEach(key => {
         const x =
           (key.xIndex + 1) * whiteWidth - blackWidth / 2;
-
         const fill = key.active ? "#80d8e8" : "#333333";
         const textFill = key.active ? "#16434c" : "#ffffff";
 
@@ -1299,7 +1298,6 @@
       const wrapper = document.createElement("div");
       wrapper.className = "keyboard-wrapper";
       wrapper.innerHTML = svg;
-
       detailDisplay.appendChild(wrapper);
     }
 
