@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 
@@ -227,12 +228,83 @@
       background: #fff;
       border: 1px solid #ddd;
       font-size: 16px;
+      cursor: pointer;
+      user-select: none;
     }
 
     .chord-item.active {
       background: #333;
       color: #fff;
       border-color: #333;
+    }
+
+    .chord-item:focus-visible {
+      outline: 2px solid #80d8e8;
+      outline-offset: 2px;
+    }
+
+    /* 構成音・楽器表示 */
+
+    .detail-section {
+      margin-top: 14px;
+    }
+
+    .display-toggle {
+      display: flex;
+      gap: 8px;
+    }
+
+    .display-toggle button {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: #fff;
+      color: #555;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .display-toggle button.active {
+      background: #e6f8fc;
+      border: 1px solid #80d8e8;
+      color: #16434c;
+      font-weight: 600;
+    }
+
+    #detailDisplay {
+      min-height: 42px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .note-names {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      color: #333;
+      text-align: center;
+    }
+
+    .instrument-visual {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .keyboard-wrapper {
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .guitar-wrapper {
+      width: 100%;
+      overflow: hidden;
     }
 
     #errorMessage {
@@ -376,9 +448,12 @@
       <div>
         <label for="instrumentSelect">音色</label>
         <select id="instrumentSelect">
-          <option value="acoustic_grand_piano">アコースティックピアノ</option>
-          <option value="acoustic_guitar_steel">アコースティックギター</option>
-          <option value="both">両方</option>
+          <option value="acoustic_grand_piano">
+            アコースティックピアノ
+          </option>
+          <option value="acoustic_guitar_steel">
+            アコースティックギター
+          </option>
         </select>
       </div>
 
@@ -402,8 +477,33 @@
       </div>
 
       <div id="progressionDisplay"></div>
+
+      <!-- 構成音・楽器表示切り替え -->
+
+      <div class="detail-section">
+
+        <div class="display-toggle">
+          <button type="button"
+            id="notesModeButton"
+            class="active"
+            aria-pressed="true">
+            構成音
+          </button>
+
+          <button type="button"
+            id="instrumentModeButton"
+            aria-pressed="false">
+            楽器表示
+          </button>
+        </div>
+
+        <div id="detailDisplay"></div>
+
+      </div>
+
       <div id="errorMessage" role="alert"
         aria-live="polite"></div>
+
       <div class="version">Ver.1.0.6</div>
     </div>
 
@@ -451,9 +551,16 @@
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const display = document.getElementById("progressionDisplay");
+    const detailDisplay = document.getElementById("detailDisplay");
     const errorMessage = document.getElementById("errorMessage");
     const playButton = document.getElementById("playButton");
     const stopButton = document.getElementById("stopButton");
+
+    const notesModeButton =
+      document.getElementById("notesModeButton");
+
+    const instrumentModeButton =
+      document.getElementById("instrumentModeButton");
 
     const popularButtons = document.querySelectorAll(
       ".popular-button"
@@ -461,10 +568,6 @@
 
     /*
       定番コード進行の定義。
-
-      intervals はメジャーキーの主音からの半音数。
-      suffixes は各コードに付けるコード表記。
-      roots は進行判定に使うルート音の並び。
     */
 
     const POPULAR_PROGRESSIONS = {
@@ -488,8 +591,6 @@
         roots: [5, 4, 9, 7, 0],
         intervals: [5, 4, 9, 7, 0],
         suffixes: ["maj7", "7", "m7", "m7", "7"],
-
-        /* 4コード版も認識対象 */
         alternativeRoots: [
           [5, 4, 9, 0]
         ]
@@ -543,11 +644,15 @@
 
     /*
       プリセット選択状態。
-
-      ボタンから選択した進行のIDを保持する。
-      null の場合はキー変更による自動移調を行わない。
     */
     let selectedPopularId = null;
+
+    /*
+      構成音・楽器表示の状態。
+    */
+    let displayMode = "notes";
+    let currentChords = [];
+    let selectedChordIndex = -1;
 
     function showError(message) {
       errorMessage.textContent =
@@ -929,11 +1034,7 @@
 
     /*
       定番進行の判定。
-
-      コードの種類・テンション・セブンスなどは無視し、
       ルート音の並びだけを比較する。
-
-      判定基準は現在選択中のキーの主音。
     */
 
     function matchesRoots(actualRoots, expectedRoots) {
@@ -992,14 +1093,9 @@
         }
 
       } catch (error) {
-        /* 入力が不完全・不正な場合は全ボタン消灯 */
+        /* 不正な入力の場合は全ボタン消灯 */
       }
     }
-
-    /*
-      現在のキーを基準にコード名を作成する。
-      プリセット選択時・キー変更時に使用。
-    */
 
     function generatePopularProgression(id) {
       const progression = POPULAR_PROGRESSIONS[id];
@@ -1015,26 +1111,433 @@
       }).join(" ");
     }
 
-    /*
-      定番進行ボタンから選択した場合。
-
-      選択したIDを保存することで、
-      キー変更時の自動移調を可能にする。
-    */
-
     function selectPopularProgression(id) {
       const generated = generatePopularProgression(id);
 
       if (!generated) return;
 
       selectedPopularId = id;
-
       input.value = generated;
 
       clearError();
       renderProgression();
       updateButtonState();
       updatePopularButtons();
+    }
+
+    /*
+      実際に再生するMIDI音高を取得する。
+      ベース音とコード構成音を含める。
+    */
+
+    function getChordMidiNotes(chord) {
+      const rootMidi = 48 + chord.root;
+      const bassMidi = 36 + chord.bass;
+
+      return [
+        bassMidi,
+        ...chord.intervals.map(interval => rootMidi + interval)
+      ];
+    }
+
+    /*
+      構成音の表示。
+      同じ音名が重複する場合は1つにまとめる。
+    */
+
+    function renderNoteNames(notes) {
+      const noteNames = [
+        ...new Set(
+          notes.map(midi => NOTE_NAMES[midi % 12])
+        )
+      ];
+
+      const text = document.createElement("div");
+      text.className = "note-names";
+      text.textContent = noteNames.join("・");
+
+      detailDisplay.appendChild(text);
+    }
+
+    /*
+      ピアノ鍵盤の描画。
+      実際に再生するMIDI音高を水色で表示する。
+    */
+
+    function renderPianoKeyboard(notes) {
+      const uniqueNotes = [...new Set(notes)];
+
+      const minNote = Math.min(...uniqueNotes);
+      const maxNote = Math.max(...uniqueNotes);
+
+      const startMidi = Math.floor(minNote / 12) * 12;
+      const endMidi = (Math.floor(maxNote / 12) + 1) * 12;
+
+      const whitePitchClasses = [0, 2, 4, 5, 7, 9, 11];
+
+      const whiteKeys = [];
+      const blackKeys = [];
+      const keyPositions = new Map();
+
+      let whiteIndex = 0;
+
+      for (let midi = startMidi; midi < endMidi; midi++) {
+        const pitchClass = midi % 12;
+
+        if (whitePitchClasses.includes(pitchClass)) {
+          keyPositions.set(midi, {
+            type: "white",
+            index: whiteIndex
+          });
+
+          whiteKeys.push({
+            midi,
+            index: whiteIndex,
+            active: uniqueNotes.includes(midi)
+          });
+
+          whiteIndex++;
+
+        } else {
+          const previousWhite = midi - 1;
+          const previousPosition = keyPositions.get(previousWhite);
+
+          if (!previousPosition) continue;
+
+          blackKeys.push({
+            midi,
+            xIndex: previousPosition.index,
+            active: uniqueNotes.includes(midi)
+          });
+        }
+      }
+
+      const whiteWidth = 24;
+      const blackWidth = 14;
+      const height = 96;
+      const totalWidth = whiteKeys.length * whiteWidth;
+
+      let svg = `
+        <svg
+          class="instrument-visual"
+          viewBox="0 0 ${totalWidth} ${height}"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg">
+      `;
+
+      /* 白鍵 */
+
+      whiteKeys.forEach(key => {
+        const x = key.index * whiteWidth;
+
+        const fill = key.active ? "#80d8e8" : "#ffffff";
+
+        svg += `
+          <rect
+            x="${x}"
+            y="0"
+            width="${whiteWidth}"
+            height="${height}"
+            fill="${fill}"
+            stroke="#888"
+            stroke-width="0.8"
+          />
+        `;
+
+        if (key.active) {
+          svg += `
+            <text
+              x="${x + whiteWidth / 2}"
+              y="83"
+              text-anchor="middle"
+              font-size="10"
+              font-weight="600"
+              fill="#16434c">
+              ${NOTE_NAMES[key.midi % 12]}
+            </text>
+          `;
+        }
+      });
+
+      /* 黒鍵 */
+
+      blackKeys.forEach(key => {
+        const x =
+          (key.xIndex + 1) * whiteWidth - blackWidth / 2;
+
+        const fill = key.active ? "#80d8e8" : "#333333";
+        const textFill = key.active ? "#16434c" : "#ffffff";
+
+        svg += `
+          <rect
+            x="${x}"
+            y="0"
+            width="${blackWidth}"
+            height="59"
+            rx="1.5"
+            fill="${fill}"
+          />
+        `;
+
+        if (key.active) {
+          svg += `
+            <text
+              x="${x + blackWidth / 2}"
+              y="43"
+              text-anchor="middle"
+              font-size="8"
+              font-weight="600"
+              fill="${textFill}">
+              ${NOTE_NAMES[key.midi % 12]}
+            </text>
+          `;
+        }
+      });
+
+      svg += `</svg>`;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "keyboard-wrapper";
+      wrapper.innerHTML = svg;
+
+      detailDisplay.appendChild(wrapper);
+    }
+
+    /*
+      ギター指板の描画。
+
+      標準チューニング：
+      6弦 E2 / 5弦 A2 / 4弦 D3
+      3弦 G3 / 2弦 B3 / 1弦 E4
+
+      指板上の音名は構成音のピッチクラスと照合する。
+    */
+
+    function renderGuitarFretboard(notes) {
+      const pitchClasses = new Set(
+        notes.map(midi => midi % 12)
+      );
+
+      const tuning = [
+        40, 45, 50, 55, 59, 64
+      ];
+
+      const width = 520;
+      const height = 150;
+
+      const left = 27;
+      const right = 510;
+      const spacing = (right - left) / 12;
+
+      const stringTop = 22;
+      const stringSpacing = 22;
+
+      let svg = `
+        <svg
+          class="instrument-visual"
+          viewBox="0 0 ${width} ${height}"
+          xmlns="http://www.w3.org/2000/svg">
+      `;
+
+      /* フレット */
+
+      for (let fret = 0; fret <= 12; fret++) {
+        const x = left + fret * spacing;
+
+        svg += `
+          <line
+            x1="${x}"
+            y1="${stringTop - 5}"
+            x2="${x}"
+            y2="${stringTop + stringSpacing * 5 + 5}"
+            stroke="#999"
+            stroke-width="${fret === 0 ? 3 : 1}"
+            opacity="0.8"
+          />
+        `;
+      }
+
+      /* 弦 */
+
+      for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+        const y = stringTop + stringIndex * stringSpacing;
+
+        svg += `
+          <line
+            x1="${left}"
+            y1="${y}"
+            x2="${right}"
+            y2="${y}"
+            stroke="#777"
+            stroke-width="${1 + (5 - stringIndex) * 0.16}"
+            opacity="0.9"
+          />
+        `;
+      }
+
+      /* 構成音のハイライト */
+
+      for (let stringIndex = 0; stringIndex < 6; stringIndex++) {
+        const openMidi = tuning[stringIndex];
+        const y = stringTop + stringIndex * stringSpacing;
+
+        for (let fret = 0; fret <= 12; fret++) {
+          const midi = openMidi + fret;
+          const pitchClass = midi % 12;
+
+          if (!pitchClasses.has(pitchClass)) continue;
+
+          const x = fret === 0
+            ? left - 13
+            : left + (fret - 0.5) * spacing;
+
+          const noteName = NOTE_NAMES[pitchClass];
+
+          svg += `
+            <circle
+              cx="${x}"
+              cy="${y}"
+              r="9"
+              fill="#80d8e8"
+            />
+
+            <text
+              x="${x}"
+              y="${y + 3}"
+              text-anchor="middle"
+              font-size="8"
+              font-weight="600"
+              fill="#16434c">
+              ${noteName}
+            </text>
+          `;
+        }
+      }
+
+      svg += `</svg>`;
+
+      const wrapper = document.createElement("div");
+      wrapper.className = "guitar-wrapper";
+      wrapper.innerHTML = svg;
+
+      detailDisplay.appendChild(wrapper);
+    }
+
+    /*
+      選択中のコードに応じて表示を更新する。
+    */
+
+    function renderDetailDisplay() {
+      detailDisplay.innerHTML = "";
+
+      if (
+        selectedChordIndex < 0 ||
+        selectedChordIndex >= currentChords.length
+      ) {
+        return;
+      }
+
+      const chord = currentChords[selectedChordIndex];
+      const notes = getChordMidiNotes(chord);
+
+      if (displayMode === "notes") {
+        renderNoteNames(notes);
+        return;
+      }
+
+      if (instrumentSelect.value === "acoustic_grand_piano") {
+        renderPianoKeyboard(notes);
+      } else {
+        renderGuitarFretboard(notes);
+      }
+    }
+
+    /*
+      表示モードの切り替え。
+    */
+
+    function setDisplayMode(mode) {
+      displayMode = mode;
+
+      const isNotes = mode === "notes";
+
+      notesModeButton.classList.toggle("active", isNotes);
+      instrumentModeButton.classList.toggle("active", !isNotes);
+
+      notesModeButton.setAttribute(
+        "aria-pressed",
+        String(isNotes)
+      );
+
+      instrumentModeButton.setAttribute(
+        "aria-pressed",
+        String(!isNotes)
+      );
+
+      renderDetailDisplay();
+    }
+
+    /*
+      コードの選択。
+      再生中もこの関数を使用する。
+    */
+
+    function selectChord(index) {
+      if (index < 0 || index >= currentChords.length) {
+        return;
+      }
+
+      selectedChordIndex = index;
+
+      const items = display.querySelectorAll(".chord-item");
+
+      items.forEach((item, i) => {
+        item.classList.toggle("active", i === index);
+      });
+
+      renderDetailDisplay();
+    }
+
+    function renderChordNames(chords) {
+      display.innerHTML = "";
+
+      chords.forEach((chord, index) => {
+        const item = document.createElement("div");
+
+        item.className = "chord-item";
+        item.textContent = chord.name || NOTE_NAMES[chord.root];
+
+        item.tabIndex = 0;
+        item.setAttribute("role", "button");
+        item.setAttribute(
+          "aria-label",
+          chord.name + " の構成音を表示"
+        );
+
+        item.addEventListener("click", () => {
+          selectChord(index);
+        });
+
+        item.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectChord(index);
+          }
+        });
+
+        display.appendChild(item);
+      });
+
+      if (
+        selectedChordIndex >= 0 &&
+        selectedChordIndex < chords.length
+      ) {
+        const items = display.querySelectorAll(".chord-item");
+
+        items[selectedChordIndex].classList.add("active");
+      }
+
+      renderDetailDisplay();
     }
 
     function renderProgression() {
@@ -1044,14 +1547,23 @@
       try {
         const chords = parseProgression();
 
-        chords.forEach(chord => {
-          const item = document.createElement("div");
-          item.className = "chord-item";
-          item.textContent = chord.name || NOTE_NAMES[chord.root];
-          display.appendChild(item);
-        });
+        currentChords = chords;
+
+        if (selectedChordIndex >= chords.length) {
+          selectedChordIndex = chords.length - 1;
+        }
+
+        if (chords.length === 0) {
+          selectedChordIndex = -1;
+        }
+
+        renderChordNames(chords);
 
       } catch (error) {
+        currentChords = [];
+        selectedChordIndex = -1;
+        detailDisplay.innerHTML = "";
+
         showError(
           "入力内容を変換できませんでした。\n" + error.message
         );
@@ -1060,24 +1572,14 @@
       updatePopularButtons();
     }
 
-    function renderChordNames(chords) {
-      display.innerHTML = "";
-
-      chords.forEach(chord => {
-        const item = document.createElement("div");
-        item.className = "chord-item";
-        item.textContent = chord.name || NOTE_NAMES[chord.root];
-        display.appendChild(item);
-      });
-    }
-
     function highlightChord(index) {
-      const items = display.querySelectorAll(".chord-item");
-
-      items.forEach((item, i) => {
-        item.classList.toggle("active", i === index);
-      });
+      selectChord(index);
     }
+
+    /*
+      音源読み込み。
+      選択中の楽器だけを読み込む。
+    */
 
     async function loadInstruments() {
       if (!audioContext) {
@@ -1095,10 +1597,7 @@
 
       const selected = instrumentSelect.value;
 
-      if (
-        selected === "acoustic_grand_piano" ||
-        selected === "both"
-      ) {
+      if (selected === "acoustic_grand_piano") {
         if (!piano) {
           piano = await Soundfont.instrument(
             audioContext,
@@ -1107,10 +1606,7 @@
         }
       }
 
-      if (
-        selected === "acoustic_guitar_steel" ||
-        selected === "both"
-      ) {
+      if (selected === "acoustic_guitar_steel") {
         if (!guitar) {
           guitar = await Soundfont.instrument(
             audioContext,
@@ -1141,13 +1637,11 @@
 
     function playChord(chord, duration) {
       const selected = instrumentSelect.value;
+
       const rootMidi = 48 + chord.root;
       const bassMidi = 36 + chord.bass;
 
-      if (
-        selected === "acoustic_grand_piano" ||
-        selected === "both"
-      ) {
+      if (selected === "acoustic_grand_piano") {
         chord.intervals.forEach(interval => {
           playNote(piano, rootMidi + interval, duration);
         });
@@ -1155,10 +1649,7 @@
         playNote(piano, bassMidi, duration);
       }
 
-      if (
-        selected === "acoustic_guitar_steel" ||
-        selected === "both"
-      ) {
+      if (selected === "acoustic_guitar_steel") {
         chord.intervals.forEach(interval => {
           playNote(guitar, rootMidi + interval, duration);
         });
@@ -1241,6 +1732,7 @@
 
         if (stopRequested) return;
 
+        currentChords = chords;
         renderChordNames(chords);
 
         do {
@@ -1282,21 +1774,15 @@
         playButton.textContent = "再生";
         updateButtonState();
 
-        document.querySelectorAll(".chord-item").forEach(item => {
-          item.classList.remove("active");
-        });
+        /*
+          最後に選択されたコードを維持する。
+          再生終了後も構成音・楽器表示を残す。
+        */
+        renderDetailDisplay();
       }
     }
 
     /* イベント設定 */
-
-    /*
-      入力欄を直接編集した場合、
-      プリセットとの連動を解除する。
-
-      手入力で定番進行と一致しても、
-      自動移調の対象にはしない。
-    */
 
     input.addEventListener("input", () => {
       selectedPopularId = null;
@@ -1318,12 +1804,7 @@
     });
 
     /*
-      キー変更時。
-
-      プリセットボタンから選択した進行だけを
-      新しいキーに合わせて自動移調する。
-
-      手入力の場合はコードを変更しない。
+      プリセット選択時のみキー変更に連動して移調。
     */
 
     keySelect.addEventListener("change", () => {
@@ -1344,6 +1825,22 @@
 
     scaleSelect.addEventListener("change", () => {
       renderProgression();
+    });
+
+    /*
+      楽器を変更した場合、楽器表示も自動更新。
+    */
+
+    instrumentSelect.addEventListener("change", () => {
+      renderDetailDisplay();
+    });
+
+    notesModeButton.addEventListener("click", () => {
+      setDisplayMode("notes");
+    });
+
+    instrumentModeButton.addEventListener("click", () => {
+      setDisplayMode("instrument");
     });
 
     playButton.addEventListener("click", startPlayback);
