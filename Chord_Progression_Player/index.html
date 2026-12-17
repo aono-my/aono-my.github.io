@@ -276,8 +276,8 @@
     }
 
     .note-names {
-      font-size: 15px;
-      font-weight: 500;
+      font-size: 19px;
+      font-weight: 600;
       letter-spacing: 1px;
       color: #333;
       text-align: center;
@@ -1396,10 +1396,10 @@
 
       const width = 520;
       const height = 96;
-      const left = 70;
-      const right = 505;
-      const top = 16;
-      const bottom = 86;
+      const left = 44;
+      const right = 516;
+      const top = 8;
+      const bottom = 88;
       const stringGap = (bottom - top) / 5;
       const fretGap = (right - left) / 5;
 
@@ -1442,12 +1442,12 @@
 
         if (chord && fret === 0) {
           svg += `
-            <circle cx="48" cy="${y}" r="6.5" fill="none"
+            <circle cx="22" cy="${y}" r="6.5" fill="none"
               stroke="#80d8e8" stroke-width="2.5" />
           `;
         } else if (chord && fret < 0) {
           svg += `
-            <path d="M 43 ${y - 5} L 53 ${y + 5} M 53 ${y - 5} L 43 ${y + 5}"
+            <path d="M 17 ${y - 5} L 27 ${y + 5} M 27 ${y - 5} L 17 ${y + 5}"
               stroke="#777" stroke-width="2" stroke-linecap="round" />
           `;
         }
@@ -1472,7 +1472,7 @@
 
       if (baseFret > 1) {
         svg += `
-          <text x="${left - 18}" y="${top - 12}"
+          <text x="${left + 4}" y="${top - 1}"
             font-size="11" fill="#555">${baseFret}fr</text>
         `;
       }
