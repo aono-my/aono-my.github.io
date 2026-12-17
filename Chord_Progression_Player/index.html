@@ -291,7 +291,19 @@
       display: none;
     }
 
+    .chord-card {
+      --beat-count: 4;
+      flex: 0 0 auto;
+      width: calc(var(--beat-count) * 18px + 8px);
+      min-width: 76px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+    }
+
     .chord-item {
+      width: 100%;
       padding: 8px 12px;
       border-radius: 6px;
       background: #fff;
@@ -299,6 +311,7 @@
       font-size: 16px;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
     }
 
     .chord-item.active {
@@ -307,9 +320,76 @@
       border-color: #333;
     }
 
+    .chord-item.playing {
+      outline: 2px solid #36b9cc;
+      outline-offset: 1px;
+    }
+
     .chord-item:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
+    }
+
+    .beat-dots {
+      min-height: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .beat-dot {
+      flex: 0 0 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #d0d0d0;
+      transition: background-color 0.12s ease, transform 0.12s ease;
+    }
+
+    .beat-dot.completed {
+      background: #333;
+    }
+
+    .beat-dot.current {
+      background: #36b9cc;
+      transform: scale(1.25);
+    }
+
+    .chord-beat-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .chord-beat-controls[hidden] {
+      display: none;
+    }
+
+    .chord-beat-controls button {
+      width: 26px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid #d8d8d8;
+      border-radius: 5px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .chord-beat-controls button:disabled {
+      color: #bbb;
+      cursor: default;
+    }
+
+    .chord-beat-count {
+      min-width: 20px;
+      color: #555;
+      font-size: 12px;
+      text-align: center;
+      white-space: nowrap;
     }
 
     /* 構成音・楽器表示 */
@@ -589,7 +669,7 @@
       <div id="errorMessage" role="alert"
         aria-live="polite"></div>
 
-      <div class="version">Ver.1.0.8</div>
+      <div class="version">Ver.1.0.9</div>
     </div>
 
   </div>
@@ -751,6 +831,10 @@
     let selectedPopularId = null;
 
     let currentChords = [];
+    let chordBeats = [];
+    let playbackProgress = [];
+    let playbackChordIndex = -1;
+    let playbackBeatIndex = -1;
     let selectedChordIndex = -1;
 
     function showError(message) {
@@ -1665,24 +1749,71 @@
 
       selectedChordIndex = index;
 
-      const items = display.querySelectorAll(".chord-item");
-
-      items.forEach((item, i) => {
-        item.classList.toggle("active", i === index);
+      display.querySelectorAll(".chord-card").forEach((card, i) => {
+        card.classList.toggle("selected", i === index);
+        card.querySelector(".chord-item").classList.toggle(
+          "active",
+          i === index
+        );
+        card.querySelector(".chord-beat-controls").hidden = i !== index;
       });
 
       renderDetailDisplay();
+    }
+
+    function adjustChordBeats(index, change) {
+      if (index < 0 || index >= chordBeats.length) return;
+
+      chordBeats[index] = Math.max(
+        1,
+        Math.min(16, chordBeats[index] + change)
+      );
+
+      renderChordNames(currentChords);
+      updateBeatDots();
+
+      const controls = display.querySelectorAll(
+        ".chord-beat-controls"
+      )[index];
+      controls.querySelector(change < 0 ? "button:first-child" : "button:last-child")
+        .focus();
+    }
+
+    function updateBeatDots() {
+      display.querySelectorAll(".chord-card").forEach((card, chordIndex) => {
+        card.querySelector(".chord-item").classList.toggle(
+          "playing",
+          isPlaying && chordIndex === playbackChordIndex
+        );
+
+        card.querySelectorAll(".beat-dot").forEach((dot, beatIndex) => {
+          dot.classList.toggle(
+            "completed",
+            beatIndex < (playbackProgress[chordIndex] || 0)
+          );
+          dot.classList.toggle(
+            "current",
+            isPlaying &&
+            chordIndex === playbackChordIndex &&
+            beatIndex === playbackBeatIndex
+          );
+        });
+      });
     }
 
     function renderChordNames(chords) {
       display.innerHTML = "";
 
       chords.forEach((chord, index) => {
-        const item = document.createElement("div");
+        const beatCount = chordBeats[index] || 4;
+        const card = document.createElement("div");
+        card.className = "chord-card";
+        card.style.setProperty("--beat-count", beatCount);
+        card.classList.toggle("selected", index === selectedChordIndex);
 
+        const item = document.createElement("div");
         item.className = "chord-item";
         item.textContent = chord.name || NOTE_NAMES[chord.root];
-
         item.tabIndex = 0;
         item.setAttribute("role", "button");
         item.setAttribute(
@@ -1690,9 +1821,8 @@
           chord.name + " の構成音を表示"
         );
 
-        item.addEventListener("click", () => {
-          selectChord(index);
-        });
+        item.classList.toggle("active", index === selectedChordIndex);
+        item.addEventListener("click", () => selectChord(index));
 
         item.addEventListener("keydown", event => {
           if (event.key === "Enter" || event.key === " ") {
@@ -1701,19 +1831,52 @@
           }
         });
 
-        display.appendChild(item);
+        card.appendChild(item);
+
+        const dots = document.createElement("div");
+        dots.className = "beat-dots";
+
+        for (let beat = 0; beat < beatCount; beat++) {
+          const dot = document.createElement("span");
+          dot.className = "beat-dot";
+          dots.appendChild(dot);
+        }
+
+        card.appendChild(dots);
+
+        const controls = document.createElement("div");
+        controls.className = "chord-beat-controls";
+        controls.hidden = index !== selectedChordIndex;
+
+        const decrement = document.createElement("button");
+        decrement.type = "button";
+        decrement.textContent = "−";
+        decrement.setAttribute("aria-label", "拍数を1拍減らす");
+        decrement.disabled = beatCount <= 1;
+        decrement.addEventListener("click", () => {
+          adjustChordBeats(index, -1);
+        });
+
+        const count = document.createElement("span");
+        count.className = "chord-beat-count";
+        count.textContent = `${beatCount}拍`;
+
+        const increment = document.createElement("button");
+        increment.type = "button";
+        increment.textContent = "+";
+        increment.setAttribute("aria-label", "拍数を1拍増やす");
+        increment.disabled = beatCount >= 16;
+        increment.addEventListener("click", () => {
+          adjustChordBeats(index, 1);
+        });
+
+        controls.append(decrement, count, increment);
+        card.appendChild(controls);
+        display.appendChild(card);
       });
 
-      if (
-        selectedChordIndex >= 0 &&
-        selectedChordIndex < chords.length
-      ) {
-        const items = display.querySelectorAll(".chord-item");
-
-        items[selectedChordIndex].classList.add("active");
-      }
-
       renderDetailDisplay();
+      updateBeatDots();
     }
 
     function renderProgression() {
@@ -1723,8 +1886,13 @@
 
       try {
         const chords = parseProgression();
+        const previousBeats = chordBeats.slice();
 
         currentChords = chords;
+        chordBeats = chords.map((_, index) =>
+          previousBeats[index] || 4
+        );
+        playbackProgress = chords.map(() => 0);
 
         if (selectedChordIndex >= chords.length) {
           selectedChordIndex = chords.length - 1;
@@ -1738,6 +1906,8 @@
 
       } catch (error) {
         currentChords = [];
+        chordBeats = [];
+        playbackProgress = [];
 
         showError(
           "入力内容を変換できませんでした。\n" + error.message
@@ -1752,6 +1922,9 @@
 
     function highlightChord(index) {
       selectChord(index);
+      playbackChordIndex = index;
+      playbackBeatIndex = -1;
+      updateBeatDots();
     }
 
     /*
@@ -1836,6 +2009,16 @@
       }
     }
 
+    function stopActiveSources() {
+      activeSources.forEach(source => {
+        try {
+          source.stop();
+        } catch (error) { }
+      });
+
+      activeSources = [];
+    }
+
     function stopPlayback() {
       if (!isPlaying) return;
 
@@ -1851,13 +2034,7 @@
         waitResolve = null;
       }
 
-      activeSources.forEach(source => {
-        try {
-          source.stop();
-        } catch (error) { }
-      });
-
-      activeSources = [];
+      stopActiveSources();
     }
 
     function wait(milliseconds) {
@@ -1897,10 +2074,12 @@
       );
 
       const beatDuration = 60 / bpm;
-      const chordDuration = beatDuration * 4;
 
       isPlaying = true;
       stopRequested = false;
+      playbackProgress = chords.map(() => 0);
+      playbackChordIndex = -1;
+      playbackBeatIndex = -1;
 
       playButton.textContent = "再生中";
       updateButtonState();
@@ -1914,17 +2093,39 @@
         renderChordNames(chords);
 
         do {
+          if (playbackProgress.length !== chords.length) {
+            playbackProgress = chords.map(() => 0);
+          }
+
           for (let i = 0; i < chords.length; i++) {
             if (stopRequested) break;
 
             highlightChord(i);
-            playChord(chords[i], chordDuration);
+            playChord(chords[i], beatDuration * 16);
 
-            await wait(chordDuration * 1000);
+            for (let beat = 0; beat < chordBeats[i]; beat++) {
+              playbackBeatIndex = beat;
+              playbackProgress[i] = beat;
+              updateBeatDots();
 
-            if (stopRequested) break;
+              await wait(beatDuration * 1000);
+
+              if (stopRequested) break;
+
+              playbackProgress[i] = beat + 1;
+              playbackBeatIndex = -1;
+              updateBeatDots();
+            }
+
+            stopActiveSources();
           }
 
+          if (loopCheckbox.checked && !stopRequested) {
+            playbackProgress = chords.map(() => 0);
+            playbackChordIndex = -1;
+            playbackBeatIndex = -1;
+            updateBeatDots();
+          }
         } while (loopCheckbox.checked && !stopRequested);
 
       } catch (error) {
@@ -1953,11 +2154,20 @@
         updateButtonState();
 
         selectedChordIndex = -1;
-        display.querySelectorAll(".chord-item").forEach(item => {
-          item.classList.remove("active");
+        display.querySelectorAll(".chord-card").forEach(card => {
+          card.classList.remove("selected");
+          card.querySelector(".chord-item").classList.remove(
+            "active",
+            "playing"
+          );
+          card.querySelector(".chord-beat-controls").hidden = true;
         });
 
         renderDetailDisplay();
+        playbackProgress = chords.map(() => 0);
+        playbackChordIndex = -1;
+        playbackBeatIndex = -1;
+        updateBeatDots();
       }
     }
 
