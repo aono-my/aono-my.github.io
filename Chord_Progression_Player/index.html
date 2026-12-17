@@ -765,7 +765,7 @@
 
       try {
         await navigator.clipboard.writeText(chordNames.join(" "));
-        copyProgressionStatus.textContent = "コピーしました";
+        copyProgressionStatus.textContent = "コード進行をコピーしました";
       } catch (error) {
         copyProgressionStatus.textContent = "コピーできませんでした";
       }
