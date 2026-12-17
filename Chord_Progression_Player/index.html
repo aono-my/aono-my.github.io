@@ -305,7 +305,14 @@
 
     .guitar-wrapper {
       width: 100%;
+      height: 96px;
       overflow: hidden;
+    }
+
+    .guitar-wrapper .instrument-visual {
+      display: block;
+      width: 100%;
+      height: 96px;
     }
 
     #errorMessage {
@@ -1378,19 +1385,21 @@
       return best || [-1, -1, -1, -1, -1, -1];
     }
 
-    function renderGuitarFretboard(chord) {
+    function renderGuitarFretboard(chord = null) {
       const tuning = [40, 45, 50, 55, 59, 64];
-      const voicing = findGuitarVoicing(chord);
+      const voicing = chord
+        ? findGuitarVoicing(chord)
+        : Array(6).fill(-1);
       const fretted = voicing.filter(fret => fret > 0);
       const lowestFret = fretted.length ? Math.min(...fretted) : 1;
       const baseFret = lowestFret > 4 ? lowestFret : 1;
 
       const width = 520;
-      const height = 170;
+      const height = 96;
       const left = 70;
       const right = 505;
-      const top = 38;
-      const bottom = 145;
+      const top = 16;
+      const bottom = 86;
       const stringGap = (bottom - top) / 5;
       const fretGap = (right - left) / 5;
 
@@ -1401,6 +1410,7 @@
 
       let svg = `
         <svg class="instrument-visual" viewBox="0 0 ${width} ${height}"
+          preserveAspectRatio="none"
           xmlns="http://www.w3.org/2000/svg" role="img"
           aria-label="ギターコードフォーム">
       `;
@@ -1430,12 +1440,12 @@
         const y = top + stringIndex * stringGap;
         const fret = voicing[stringIndex];
 
-        if (fret === 0) {
+        if (chord && fret === 0) {
           svg += `
             <circle cx="48" cy="${y}" r="6.5" fill="none"
               stroke="#80d8e8" stroke-width="2.5" />
           `;
-        } else if (fret < 0) {
+        } else if (chord && fret < 0) {
           svg += `
             <path d="M 43 ${y - 5} L 53 ${y + 5} M 53 ${y - 5} L 43 ${y + 5}"
               stroke="#777" stroke-width="2" stroke-linecap="round" />
@@ -1479,18 +1489,14 @@
       noteDisplay.innerHTML = "";
       instrumentDisplay.innerHTML = "";
 
-      if (
-        selectedChordIndex < 0 ||
-        selectedChordIndex >= currentChords.length
-      ) {
-        return;
+      const chord = selectedChordIndex >= 0
+        ? currentChords[selectedChordIndex] || null
+        : null;
+      const notes = chord ? getChordMidiNotes(chord) : [];
+
+      if (chord) {
+        renderNoteNames(notes);
       }
-
-      const chord = currentChords[selectedChordIndex];
-      const notes = getChordMidiNotes(chord);
-
-      // 構成音と楽器表示を常に両方描画する。
-      renderNoteNames(notes);
 
       if (instrumentSelect.value === "acoustic_grand_piano") {
         renderPianoKeyboard(notes);
@@ -1565,6 +1571,7 @@
     function renderProgression() {
       display.innerHTML = "";
       clearError();
+      selectedChordIndex = -1;
 
       try {
         const chords = parseProgression();
@@ -1583,13 +1590,12 @@
 
       } catch (error) {
         currentChords = [];
-        selectedChordIndex = -1;
-        noteDisplay.innerHTML = "";
-        instrumentDisplay.innerHTML = "";
 
         showError(
           "入力内容を変換できませんでした。\n" + error.message
         );
+
+        renderDetailDisplay();
       }
 
       updatePopularButtons();
@@ -1797,10 +1803,11 @@
         playButton.textContent = "再生";
         updateButtonState();
 
-        /*
-          最後に選択されたコードを維持する。
-          再生終了後も構成音・楽器表示を残す。
-        */
+        selectedChordIndex = -1;
+        display.querySelectorAll(".chord-item").forEach(item => {
+          item.classList.remove("active");
+        });
+
         renderDetailDisplay();
       }
     }
