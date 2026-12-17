@@ -912,6 +912,7 @@
       プリセット選択状態。
     */
     let selectedPopularId = null;
+    let previousKeyValue = keySelect.value;
 
     let currentChords = [];
     let chordBeats = [];
@@ -1288,6 +1289,51 @@
         spelling: token.includes("b") ? "flat" : "sharp",
         name: token
       };
+    }
+
+    function transposeNoteToken(noteToken, semitones, spelling) {
+      const parsed = parseRoot(noteToken);
+      if (!parsed) return noteToken;
+
+      const noteSpelling = noteToken.includes("b")
+        ? "flat"
+        : noteToken.includes("#")
+          ? "sharp"
+          : spelling;
+
+      return getNoteName(parsed.root + semitones, noteSpelling);
+    }
+
+    function transposeDirectChordToken(token, semitones) {
+      if (!parseChordName(token)) return token;
+
+      const parts = token.split("/");
+      const root = parseRoot(parts[0]);
+      if (!root) return token;
+
+      const originalRoot = parts[0].slice(
+        0,
+        parts[0].length - root.suffix.length
+      );
+      const spelling = originalRoot.includes("b") ? "flat" : "sharp";
+      const transposedRoot =
+        transposeNoteToken(originalRoot, semitones, spelling) + root.suffix;
+
+      if (parts.length === 1) return transposedRoot;
+
+      const transposedBass = transposeNoteToken(
+        parts[1],
+        semitones,
+        spelling
+      );
+
+      return `${transposedRoot}/${transposedBass}`;
+    }
+
+    function transposeDirectChordProgression(text, semitones) {
+      return text.replace(/\S+/g, token =>
+        transposeDirectChordToken(token, semitones)
+      );
     }
 
     function romanToNumber(roman) {
@@ -2488,7 +2534,7 @@
     });
 
     /*
-      プリセット選択時のみキー変更に連動して移調。
+      キー変更をプリセットと直接入力コードに反映する。
     */
 
     keySelect.addEventListener("change", () => {
@@ -2500,7 +2546,24 @@
         if (generated) {
           input.value = generated;
         }
+      } else {
+        const previousKey = normalizeNote(previousKeyValue);
+        const currentKey = normalizeNote(keySelect.value);
+
+        if (previousKey !== null && currentKey !== null) {
+          let semitones = (currentKey - previousKey + 12) % 12;
+          if (semitones > 6) semitones -= 12;
+
+          if (semitones !== 0 && input.value.trim() !== "") {
+            input.value = transposeDirectChordProgression(
+              input.value,
+              semitones
+            );
+          }
+        }
       }
+
+      previousKeyValue = keySelect.value;
 
       renderProgression({ preserveAllBeats: true });
       updateButtonState();
