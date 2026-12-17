@@ -835,6 +835,7 @@
 
     let currentChords = [];
     let chordBeats = [];
+    let beatMemory = [];
     let playbackProgress = [];
     let playbackChordIndex = -1;
     let playbackBeatIndex = -1;
@@ -848,6 +849,31 @@
 
     function clearError() {
       errorMessage.textContent = "";
+    }
+
+    function createBeatMemory(chords, beats) {
+      return chords.map((chord, index) => ({
+        name: chord.name || NOTE_NAMES[chord.root],
+        beats: beats[index] || 4
+      }));
+    }
+
+    function matchBeatCounts(chords, savedBeats) {
+      const availableBeats = new Map();
+
+      savedBeats.forEach(entry => {
+        if (!availableBeats.has(entry.name)) {
+          availableBeats.set(entry.name, []);
+        }
+
+        availableBeats.get(entry.name).push(entry.beats);
+      });
+
+      return chords.map(chord => {
+        const name = chord.name || NOTE_NAMES[chord.root];
+        const matches = availableBeats.get(name);
+        return matches?.length ? matches.shift() : 4;
+      });
     }
 
     function updateCopyButtonState() {
@@ -1773,6 +1799,7 @@
         1,
         Math.min(16, chordBeats[index] + change)
       );
+      beatMemory = createBeatMemory(currentChords, chordBeats);
 
       renderChordNames(currentChords);
       updateBeatDots();
@@ -1894,21 +1921,14 @@
 
       try {
         const chords = parseProgression();
-        const previousChords = currentChords;
-        const previousBeats = chordBeats.slice();
 
         currentChords = chords;
-        chordBeats = chords.map((chord, index) => {
-          if (resetBeats) return 4;
-          if (preserveAllBeats) return previousBeats[index] || 4;
-
-          const sameChordAtSamePosition =
-            previousChords[index]?.name === chord.name;
-
-          return sameChordAtSamePosition
-            ? previousBeats[index] || 4
-            : 4;
-        });
+        chordBeats = resetBeats
+          ? chords.map(() => 4)
+          : preserveAllBeats
+            ? chords.map((_, index) => beatMemory[index]?.beats || 4)
+            : matchBeatCounts(chords, beatMemory);
+        beatMemory = createBeatMemory(chords, chordBeats);
         playbackProgress = chords.map(() => 0);
 
         if (selectedChordIndex >= chords.length) {
