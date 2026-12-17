@@ -622,8 +622,32 @@
           <option value="aeolian">エオリアン (自然短音階)</option>
           <option value="harmonicMinor">ハーモニック min.</option>
           <option value="melodicMinor">メロディック min.</option>
-          <option value="blues">ブルース 1</option>
+          <option value="blues1">ブルース 1</option>
           <option value="pentatonic">ペンタトニック</option>
+          <option value="mixolydian911">ミクソリディアン 9/11</option>
+          <option value="lydianDiminished">リディアン dim.</option>
+          <option value="blues2">ブルース 2</option>
+          <option value="majorAugmented">Maj. aug.</option>
+          <option value="arabian">アラビア風</option>
+          <option value="balinese">バリ風</option>
+          <option value="hungarian">ハンガリー風</option>
+          <option value="oriental">オリエンタル</option>
+          <option value="ragaTodi">ラーガ・トーディ</option>
+          <option value="chinese">中国風</option>
+          <option value="hungarian2">ハンガリー風 2</option>
+          <option value="japanese1">日本風 1</option>
+          <option value="japanese2">日本風 2</option>
+          <option value="persian">ペルシャ風</option>
+          <option value="diminished">dim.</option>
+          <option value="wholeTone">ホールトーン</option>
+          <option value="blues3">ブルース 3</option>
+          <option value="dorian">ドリアン</option>
+          <option value="phrygian">フリジアン</option>
+          <option value="lydian">リディアン</option>
+          <option value="mixolydian">ミクソリディアン</option>
+          <option value="aeolianMode">エオリアン (自然短音階)</option>
+          <option value="locrian">ロクリアン</option>
+          <option value="none">スケールなし</option>
         </select>
       </div>
 
@@ -745,15 +769,38 @@
     };
 
     const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
-    const MINOR_SCALE = [0, 2, 3, 5, 7, 8, 10];
 
     const SCALE_INTERVALS = {
       major: MAJOR_SCALE,
-      aeolian: MINOR_SCALE,
+      aeolian: [0, 2, 3, 5, 7, 8, 10],
       harmonicMinor: [0, 2, 3, 5, 7, 8, 11],
       melodicMinor: [0, 2, 3, 5, 7, 9, 11],
-      blues: [0, 3, 5, 6, 7, 10, 12],
-      pentatonic: [0, 2, 4, 7, 9, 12, 14]
+      blues1: [0, 3, 5, 6, 7, 10],
+      pentatonic: [0, 2, 4, 7, 9],
+      mixolydian911: [0, 2, 4, 5, 7, 9, 10],
+      lydianDiminished: [0, 2, 3, 6, 7, 9, 11],
+      blues2: [0, 3, 4, 5, 7, 10],
+      majorAugmented: [0, 2, 4, 5, 8, 9, 11],
+      arabian: [0, 2, 4, 5, 6, 8, 10],
+      balinese: [0, 1, 3, 7, 8],
+      hungarian: [0, 2, 3, 6, 7, 8, 11],
+      oriental: [0, 1, 4, 5, 6, 9, 10],
+      ragaTodi: [0, 1, 3, 6, 7, 8, 11],
+      chinese: [0, 2, 4, 7, 9],
+      hungarian2: [0, 3, 4, 6, 7, 9, 10],
+      japanese1: [0, 1, 5, 7, 10],
+      japanese2: [0, 2, 3, 7, 8],
+      persian: [0, 1, 4, 5, 6, 8, 11],
+      diminished: [0, 2, 3, 5, 6, 8, 9, 11],
+      wholeTone: [0, 2, 4, 6, 8, 10],
+      blues3: [0, 3, 4, 5, 6, 7, 10, 11],
+      dorian: [0, 2, 3, 5, 7, 9, 10],
+      phrygian: [0, 1, 3, 5, 7, 8, 10],
+      lydian: [0, 2, 4, 6, 7, 9, 11],
+      mixolydian: [0, 2, 4, 5, 7, 9, 10],
+      aeolianMode: [0, 2, 3, 5, 7, 8, 10],
+      locrian: [0, 1, 3, 5, 6, 8, 10],
+      none: null
     };
 
     const input = document.getElementById("progressionInput");
@@ -1084,12 +1131,11 @@
     }
 
     function getKeyInfo() {
-      const mode = scaleSelect.value === "major" ? "maj" : "min";
+      const selectedScale = SCALE_INTERVALS[scaleSelect.value];
 
       return {
         root: normalizeNote(keySelect.value),
-        mode,
-        scale: SCALE_INTERVALS[scaleSelect.value] || MAJOR_SCALE
+        scale: selectedScale || MAJOR_SCALE
       };
     }
 
@@ -1287,7 +1333,36 @@
       const key = getKeyInfo();
       const scale = key.scale;
 
-      return (key.root + scale[(degree - 1) % 7]) % 12;
+      return (key.root + scale[(degree - 1) % scale.length]) % 12;
+    }
+
+    function getScaleDegreeTriad(degree) {
+      const scale = getKeyInfo().scale;
+      const rootIndex = degree - 1;
+      const intervalAt = index => {
+        const octave = Math.floor(index / scale.length);
+        return scale[index % scale.length] + octave * 12;
+      };
+      const rootInterval = intervalAt(rootIndex);
+
+      return [
+        0,
+        intervalAt(rootIndex + 2) - rootInterval,
+        intervalAt(rootIndex + 4) - rootInterval
+      ];
+    }
+
+    function getTriadNameSuffix(intervals) {
+      const third = intervals[1];
+      const fifth = intervals[2];
+
+      if (third === 3 && fifth === 6) return "dim";
+      if (third === 3) return "m";
+      if (third === 4 && fifth === 8) return "aug";
+      if (third === 4 && fifth === 9) return "6";
+      if (third === 5 && fifth === 7) return "sus4";
+      if (third === 2 && fifth === 7) return "sus2";
+      return "";
     }
 
     function getRomanChordName(root, suffix, isLower) {
@@ -1379,25 +1454,23 @@
 
       const degree = Number(match[1]);
       const suffix = match[2];
-      const key = getKeyInfo();
+      const root = getRomanRoot(degree);
+      const intervals = getScaleDegreeTriad(degree);
 
-      let roman;
-
-      if (key.mode === "min") {
-        roman = ["i", "ii", "III", "iv", "v", "VI", "VII"][degree - 1];
-
-        if (degree === 2 && suffix === "") {
-          roman = "ii°";
-        }
-      } else {
-        roman = ["I", "ii", "iii", "IV", "V", "vi", "vii"][degree - 1];
-
-        if (degree === 7 && suffix === "") {
-          roman = "vii°";
-        }
+      if (suffix) {
+        const roman = ["I", "II", "III", "IV", "V", "VI", "VII"][degree - 1];
+        const isMinorTriad = intervals[1] === 3;
+        return parseRoman(
+          (isMinorTriad ? roman.toLowerCase() : roman) + suffix
+        );
       }
 
-      return parseRoman(roman + suffix);
+      return {
+        root,
+        bass: root,
+        intervals,
+        name: NOTE_NAMES[root] + getTriadNameSuffix(intervals)
+      };
     }
 
     function parseToken(token) {
