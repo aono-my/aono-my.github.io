@@ -421,16 +421,16 @@
         <label for="keySelect">キー</label>
         <select id="keySelect">
           <option value="C" selected>C</option>
-          <option value="Db">Db</option>
+          <option value="C#">C#</option>
           <option value="D">D</option>
-          <option value="Eb">Eb</option>
+          <option value="D#">D#</option>
           <option value="E">E</option>
           <option value="F">F</option>
-          <option value="Gb">Gb</option>
+          <option value="F#">F#</option>
           <option value="G">G</option>
-          <option value="Ab">Ab</option>
+          <option value="G#">G#</option>
           <option value="A">A</option>
-          <option value="Bb">Bb</option>
+          <option value="A#">A#</option>
           <option value="B">B</option>
         </select>
       </div>
@@ -510,9 +510,22 @@
 
   <script>
     const NOTE_NAMES = [
+      "C", "C#", "D", "D#", "E", "F",
+      "F#", "G", "G#", "A", "A#", "B"
+    ];
+
+    const FLAT_NOTE_NAMES = [
       "C", "Db", "D", "Eb", "E", "F",
       "Gb", "G", "Ab", "A", "Bb", "B"
     ];
+
+    function getNoteName(note, spelling = "sharp") {
+      const noteNames = spelling === "flat"
+        ? FLAT_NOTE_NAMES
+        : NOTE_NAMES;
+
+      return noteNames[((note % 12) + 12) % 12];
+    }
 
     const NOTE_MAP = {
       C: 0, "B#": 0,
@@ -819,6 +832,7 @@
         root: parsedRoot.root,
         bass,
         intervals,
+        spelling: token.includes("b") ? "flat" : "sharp",
         name: token
       };
     }
@@ -1133,10 +1147,10 @@
       同じ音名が重複する場合は1つにまとめる。
     */
 
-    function renderNoteNames(notes) {
+    function renderNoteNames(notes, spelling) {
       const noteNames = [
         ...new Set(
-          notes.map(midi => NOTE_NAMES[midi % 12])
+          notes.map(midi => getNoteName(midi, spelling))
         )
       ];
 
@@ -1152,7 +1166,7 @@
       実際に再生するMIDI音高を水色で表示する。
     */
 
-    function renderPianoKeyboard(notes) {
+    function renderPianoKeyboard(notes, spelling) {
       /*
         鍵盤の表示範囲をC2〜B5の4オクターブに固定する。
         コードの音域や構成音数によって鍵盤の幅・高さが変わらない。
@@ -1237,7 +1251,7 @@
               font-size="10"
               font-weight="600"
               fill="#16434c">
-              ${NOTE_NAMES[key.midi % 12]}
+              ${getNoteName(key.midi, spelling)}
             </text>
           `;
         }
@@ -1270,7 +1284,7 @@
               font-size="8"
               font-weight="600"
               fill="${textFill}">
-              ${NOTE_NAMES[key.midi % 12]}
+              ${getNoteName(key.midi, spelling)}
             </text>
           `;
         }
@@ -1407,7 +1421,9 @@
 
       const noteNames = tuning.map((openMidi, i) => {
         const fret = voicing[i];
-        return fret >= 0 ? NOTE_NAMES[(openMidi + fret) % 12] : "";
+        return fret >= 0
+          ? getNoteName(openMidi + fret, chord?.spelling)
+          : "";
       });
 
       let svg = `
@@ -1495,13 +1511,14 @@
         ? currentChords[selectedChordIndex] || null
         : null;
       const notes = chord ? getChordMidiNotes(chord) : [];
+      const spelling = chord?.spelling || "sharp";
 
       if (chord) {
-        renderNoteNames(notes);
+        renderNoteNames(notes, spelling);
       }
 
       if (instrumentSelect.value === "acoustic_grand_piano") {
-        renderPianoKeyboard(notes);
+        renderPianoKeyboard(notes, spelling);
       } else {
         renderGuitarFretboard(chord);
       }
