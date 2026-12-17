@@ -1338,7 +1338,7 @@
       input.value = generated;
 
       clearError();
-      renderProgression();
+      renderProgression({ resetBeats: true });
       updateButtonState();
       updatePopularButtons();
     }
@@ -1884,19 +1884,31 @@
       updateBeatDots();
     }
 
-    function renderProgression() {
+    function renderProgression({
+      resetBeats = false,
+      preserveAllBeats = false
+    } = {}) {
       display.innerHTML = "";
       clearError();
       selectedChordIndex = -1;
 
       try {
         const chords = parseProgression();
+        const previousChords = currentChords;
         const previousBeats = chordBeats.slice();
 
         currentChords = chords;
-        chordBeats = chords.map((_, index) =>
-          previousBeats[index] || 4
-        );
+        chordBeats = chords.map((chord, index) => {
+          if (resetBeats) return 4;
+          if (preserveAllBeats) return previousBeats[index] || 4;
+
+          const sameChordAtSamePosition =
+            previousChords[index]?.name === chord.name;
+
+          return sameChordAtSamePosition
+            ? previousBeats[index] || 4
+            : 4;
+        });
         playbackProgress = chords.map(() => 0);
 
         if (selectedChordIndex >= chords.length) {
@@ -2203,7 +2215,7 @@
         stopPlayback();
       }
 
-      renderProgression();
+      renderProgression({ preserveAllBeats: true });
       updateButtonState();
     });
 
@@ -2230,13 +2242,13 @@
         }
       }
 
-      renderProgression();
+      renderProgression({ preserveAllBeats: true });
       updateButtonState();
       updatePopularButtons();
     });
 
     scaleSelect.addEventListener("change", () => {
-      renderProgression();
+      renderProgression({ preserveAllBeats: true });
     });
 
     /*
@@ -2263,7 +2275,7 @@
     playButton.addEventListener("click", startPlayback);
     stopButton.addEventListener("click", stopPlayback);
 
-    renderProgression();
+    renderProgression({ resetBeats: true });
     updateButtonState();
     updatePopularButtons();
 
