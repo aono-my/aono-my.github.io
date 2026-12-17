@@ -247,38 +247,32 @@
 
     .detail-section {
       margin-top: 14px;
-    }
-
-    .display-toggle {
-      display: flex;
-      gap: 8px;
-    }
-
-    .display-toggle button {
-      flex: 1;
-      padding: 9px 12px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      background: #fff;
-      color: #555;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    .display-toggle button.active {
-      background: #e6f8fc;
-      border: 1px solid #80d8e8;
-      color: #16434c;
-      font-weight: 600;
-    }
-
-    #detailDisplay {
       min-height: 42px;
-      margin-top: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       width: 100%;
+    }
+
+    #noteDisplay {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+    }
+
+    .instrument-section {
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    #instrumentDisplay {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 96px;
     }
 
     .note-names {
@@ -485,27 +479,16 @@
 
       <div id="progressionDisplay"></div>
 
-      <!-- 構成音・楽器表示切り替え -->
+      <!-- 構成音表示 -->
 
       <div class="detail-section">
+        <div id="noteDisplay"></div>
+      </div>
 
-        <div class="display-toggle">
-          <button type="button"
-            id="notesModeButton"
-            class="active"
-            aria-pressed="true">
-            構成音
-          </button>
+      <!-- 楽器表示 -->
 
-          <button type="button"
-            id="instrumentModeButton"
-            aria-pressed="false">
-            楽器
-          </button>
-        </div>
-
-        <div id="detailDisplay"></div>
-
+      <div class="instrument-section">
+        <div id="instrumentDisplay"></div>
       </div>
 
       <div id="errorMessage" role="alert"
@@ -558,16 +541,11 @@
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const display = document.getElementById("progressionDisplay");
-    const detailDisplay = document.getElementById("detailDisplay");
+    const noteDisplay = document.getElementById("noteDisplay");
+    const instrumentDisplay = document.getElementById("instrumentDisplay");
     const errorMessage = document.getElementById("errorMessage");
     const playButton = document.getElementById("playButton");
     const stopButton = document.getElementById("stopButton");
-
-    const notesModeButton =
-      document.getElementById("notesModeButton");
-
-    const instrumentModeButton =
-      document.getElementById("instrumentModeButton");
 
     const popularButtons = document.querySelectorAll(
       ".popular-button"
@@ -654,10 +632,6 @@
     */
     let selectedPopularId = null;
 
-    /*
-      構成音・楽器表示の状態。
-    */
-    let displayMode = "notes";
     let currentChords = [];
     let selectedChordIndex = -1;
 
@@ -1163,7 +1137,7 @@
       text.className = "note-names";
       text.textContent = noteNames.join("・");
 
-      detailDisplay.appendChild(text);
+      noteDisplay.appendChild(text);
     }
 
     /*
@@ -1298,7 +1272,7 @@
       const wrapper = document.createElement("div");
       wrapper.className = "keyboard-wrapper";
       wrapper.innerHTML = svg;
-      detailDisplay.appendChild(wrapper);
+      instrumentDisplay.appendChild(wrapper);
     }
 
     /*
@@ -1498,11 +1472,12 @@
       const wrapper = document.createElement("div");
       wrapper.className = "guitar-wrapper";
       wrapper.innerHTML = svg;
-      detailDisplay.appendChild(wrapper);
+      instrumentDisplay.appendChild(wrapper);
     }
 
     function renderDetailDisplay() {
-      detailDisplay.innerHTML = "";
+      noteDisplay.innerHTML = "";
+      instrumentDisplay.innerHTML = "";
 
       if (
         selectedChordIndex < 0 ||
@@ -1514,41 +1489,14 @@
       const chord = currentChords[selectedChordIndex];
       const notes = getChordMidiNotes(chord);
 
-      if (displayMode === "notes") {
-        renderNoteNames(notes);
-        return;
-      }
+      // 構成音と楽器表示を常に両方描画する。
+      renderNoteNames(notes);
 
       if (instrumentSelect.value === "acoustic_grand_piano") {
         renderPianoKeyboard(notes);
       } else {
         renderGuitarFretboard(chord);
       }
-    }
-
-    /*
-      表示モードの切り替え。
-    */
-
-    function setDisplayMode(mode) {
-      displayMode = mode;
-
-      const isNotes = mode === "notes";
-
-      notesModeButton.classList.toggle("active", isNotes);
-      instrumentModeButton.classList.toggle("active", !isNotes);
-
-      notesModeButton.setAttribute(
-        "aria-pressed",
-        String(isNotes)
-      );
-
-      instrumentModeButton.setAttribute(
-        "aria-pressed",
-        String(!isNotes)
-      );
-
-      renderDetailDisplay();
     }
 
     /*
@@ -1636,7 +1584,8 @@
       } catch (error) {
         currentChords = [];
         selectedChordIndex = -1;
-        detailDisplay.innerHTML = "";
+        noteDisplay.innerHTML = "";
+        instrumentDisplay.innerHTML = "";
 
         showError(
           "入力内容を変換できませんでした。\n" + error.message
@@ -1907,14 +1856,6 @@
 
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
-    });
-
-    notesModeButton.addEventListener("click", () => {
-      setDisplayMode("notes");
-    });
-
-    instrumentModeButton.addEventListener("click", () => {
-      setDisplayMode("instrument");
     });
 
     playButton.addEventListener("click", startPlayback);
