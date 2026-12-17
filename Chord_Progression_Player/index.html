@@ -217,9 +217,63 @@
       flex-wrap: wrap;
       gap: 8px;
       min-height: 68px;
-      padding: 12px;
+      padding: 12px 56px 12px 12px;
       background: #f3f3f3;
       border-radius: 8px;
+    }
+
+    .progression-display-wrap {
+      position: relative;
+    }
+
+    #copyProgressionButton {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid #d5d5d5;
+      border-radius: 7px;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+    }
+
+    #copyProgressionButton:hover:not(:disabled) {
+      background: #e9f8fb;
+      border-color: #80d8e8;
+    }
+
+    #copyProgressionButton:focus-visible {
+      outline: 2px solid #80d8e8;
+      outline-offset: 2px;
+    }
+
+    #copyProgressionButton:disabled {
+      color: #aaa;
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    #copyProgressionButton svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.7;
+    }
+
+    #copyProgressionStatus {
+      position: absolute;
+      top: 18px;
+      right: 54px;
+      color: #35727c;
+      font-size: 12px;
     }
 
     .chord-item {
@@ -484,7 +538,17 @@
         <h2>コード進行</h2>
       </div>
 
-      <div id="progressionDisplay"></div>
+      <div class="progression-display-wrap">
+        <div id="progressionDisplay"></div>
+        <button type="button" id="copyProgressionButton"
+          aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="13" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
+          </svg>
+        </button>
+        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+      </div>
 
       <!-- 構成音表示 -->
 
@@ -501,7 +565,7 @@
       <div id="errorMessage" role="alert"
         aria-live="polite"></div>
 
-      <div class="version">Ver.1.0.7</div>
+      <div class="version">Ver.1.0.8</div>
     </div>
 
   </div>
@@ -561,6 +625,12 @@
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const display = document.getElementById("progressionDisplay");
+    const copyProgressionButton = document.getElementById(
+      "copyProgressionButton"
+    );
+    const copyProgressionStatus = document.getElementById(
+      "copyProgressionStatus"
+    );
     const noteDisplay = document.getElementById("noteDisplay");
     const instrumentDisplay = document.getElementById("instrumentDisplay");
     const errorMessage = document.getElementById("errorMessage");
@@ -644,6 +714,7 @@
     let isPlaying = false;
     let stopRequested = false;
     let playbackTimer = null;
+    let copyStatusTimer = null;
     let waitResolve = null;
     let activeSources = [];
 
@@ -663,6 +734,33 @@
 
     function clearError() {
       errorMessage.textContent = "";
+    }
+
+    function updateCopyButtonState() {
+      copyProgressionButton.disabled = currentChords.length === 0;
+    }
+
+    async function copyDisplayedProgression() {
+      const chordNames = [...display.querySelectorAll(".chord-item")]
+        .map(item => item.textContent.trim());
+
+      if (chordNames.length === 0) return;
+
+      try {
+        await navigator.clipboard.writeText(chordNames.join(" "));
+        copyProgressionStatus.textContent = "コピーしました";
+      } catch (error) {
+        copyProgressionStatus.textContent = "コピーできませんでした";
+      }
+
+      if (copyStatusTimer) {
+        clearTimeout(copyStatusTimer);
+      }
+
+      copyStatusTimer = setTimeout(() => {
+        copyProgressionStatus.textContent = "";
+        copyStatusTimer = null;
+      }, 1800);
     }
 
     function updateButtonState() {
@@ -1617,6 +1715,7 @@
         renderDetailDisplay();
       }
 
+      updateCopyButtonState();
       updatePopularButtons();
     }
 
@@ -1883,6 +1982,11 @@
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
     });
+
+    copyProgressionButton.addEventListener(
+      "click",
+      copyDisplayedProgression
+    );
 
     playButton.addEventListener("click", startPlayback);
     stopButton.addEventListener("click", stopPlayback);
