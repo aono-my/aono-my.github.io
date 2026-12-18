@@ -250,10 +250,11 @@
       margin: -4px 0 8px;
       color: #888;
       font-size: 12px;
+      visibility: hidden;
     }
 
-    #progressionHint[hidden] {
-      display: none;
+    #progressionHint.visible {
+      visibility: visible;
     }
 
     #resetBeatsButton {
@@ -735,7 +736,7 @@
         </div>
       </div>
 
-      <p id="progressionHint" hidden>
+      <p id="progressionHint">
         コードを選択すると構成音を表示。停止中は「−／＋」で拍数を変更可能。
       </p>
       <div id="progressionDisplay"></div>
@@ -994,7 +995,7 @@
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
-      progressionHint.hidden = !hasDisplayedChords;
+      progressionHint.classList.toggle("visible", hasDisplayedChords);
     }
 
     function resetAllChordBeats() {
