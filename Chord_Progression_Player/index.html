@@ -1161,7 +1161,7 @@
         button.disabled = editingLocked;
       });
       playButton.disabled = !hasInput || isPlaying;
-      stopButton.disabled = !hasInput;
+      stopButton.disabled = !isPlaying;
     }
 
     function normalizeNote(note) {
