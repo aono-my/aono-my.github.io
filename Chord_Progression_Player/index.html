@@ -1901,10 +1901,35 @@
 
     function findGuitarVoicing(chord) {
       const tuning = [40, 45, 50, 55, 59, 64];
+      const toneWeights = new Map();
+      chord.intervals.forEach(interval => {
+        const pitchClass = interval % 12;
+        const weight = interval === 0
+          ? 130
+          : interval <= 5 && [2, 3, 4, 5].includes(pitchClass)
+            ? 115
+            : [10, 11].includes(pitchClass)
+              ? 105
+              : pitchClass === 6 || pitchClass === 8
+                ? 85
+                : interval === 7
+                  ? chord.intervals.length > 3 ? 25 : 70
+                  : interval === 9
+                    ? 65
+                    : 25;
+        toneWeights.set(
+          pitchClass,
+          Math.max(toneWeights.get(pitchClass) || 0, weight)
+        );
+      });
       const targetNotes = new Set(
         chord.intervals.map(interval => (chord.root + interval) % 12)
       );
       targetNotes.add(chord.bass);
+      toneWeights.set(
+        chord.bass,
+        Math.max(toneWeights.get(chord.bass) || 0, 125)
+      );
 
       const options = tuning.map(openMidi => {
         const frets = [-1];
@@ -1945,23 +1970,42 @@
         if (played.length < 3) return;
         if (minFret !== Infinity && maxFret - minFret > 4) return;
 
+        // 同じフレットを隣り合う弦で押さえる形はセーハとして数える。
+        const frettedByFret = new Map();
+        current.forEach((fret, stringIndex) => {
+          if (fret <= 0) return;
+          if (!frettedByFret.has(fret)) frettedByFret.set(fret, []);
+          frettedByFret.get(fret).push(stringIndex);
+        });
+        let fingerCount = 0;
+        frettedByFret.forEach(stringIndexes => {
+          let previousString = -2;
+          stringIndexes.forEach(stringIndex => {
+            if (stringIndex !== previousString + 1) fingerCount++;
+            previousString = stringIndex;
+          });
+        });
+
         const lowest = played.reduce((a, b) => a.midi < b.midi ? a : b);
         const bassMatch = lowest.midi % 12 === chord.bass;
         const rootPresent = covered.has(chord.root);
-        const coverage = covered.size;
         const span = minFret === Infinity ? 0 : maxFret - minFret;
+        const coverageScore = [...covered].reduce(
+          (total, pitchClass) => total + (toneWeights.get(pitchClass) || 0),
+          0
+        );
 
-        // 構成音をできるだけ含み、指定ベース音を低音に置き、
-        // 開放弦・低いフレットを優先する。
+        // コードの性格を決める音とベースを優先し、押さえやすい形を選ぶ。
         const score =
-          coverage * 100 +
-          (bassMatch ? 90 : 0) +
-          (rootPresent ? 35 : 0) +
-          played.length * 10 +
+          coverageScore +
+          (bassMatch ? 85 : 0) +
+          (rootPresent ? 25 : 0) +
           openCount * 4 -
-          span * 8 -
-          fretTotal * 0.7 -
-          (minFret === Infinity ? 0 : minFret * 0.5);
+          fingerCount * 32 -
+          Math.max(0, fingerCount - 4) * 500 -
+          span * (minFret <= 4 ? 18 : 10) -
+          fretTotal * 0.35 -
+          (minFret === Infinity ? 0 : minFret * 0.3);
 
         if (score > bestScore) {
           bestScore = score;
