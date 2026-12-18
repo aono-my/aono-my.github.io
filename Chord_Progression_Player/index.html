@@ -352,6 +352,18 @@
       flex-direction: column;
       align-items: stretch;
       gap: 6px;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .chord-card.dragging {
+      opacity: 0.45;
+      cursor: grabbing;
+    }
+
+    .chord-card.drop-target {
+      outline: 2px dashed #80d8e8;
+      outline-offset: 2px;
     }
 
     .chord-item {
@@ -941,6 +953,9 @@
     let previousKeyValue = keySelect.value;
 
     let currentChords = [];
+    let currentProgressionTokens = [];
+    let touchReorderState = null;
+    let suppressChordClickUntil = 0;
     let chordBeats = [];
     let beatMemory = [];
     let playbackProgress = [];
@@ -1570,11 +1585,15 @@
       return null;
     }
 
-    function parseProgression() {
-      const tokens = input.value
+    function getProgressionTokens() {
+      return input.value
         .trim()
         .split(/[\s,、]+/)
         .filter(Boolean);
+    }
+
+    function parseProgression() {
+      const tokens = getProgressionTokens();
 
       if (tokens.length === 0) {
         return [];
@@ -2152,6 +2171,37 @@
       });
     }
 
+    function reorderChord(fromIndex, targetIndex, insertAfter = false) {
+      if (isPlaying || fromIndex === targetIndex) return;
+      if (
+        fromIndex < 0 || targetIndex < 0 ||
+        fromIndex >= currentChords.length ||
+        targetIndex >= currentChords.length
+      ) return;
+
+      const tokens = [...currentProgressionTokens];
+      if (tokens.length !== currentChords.length) return;
+
+      let insertIndex = targetIndex + (insertAfter ? 1 : 0);
+      const [token] = tokens.splice(fromIndex, 1);
+      const [chord] = currentChords.splice(fromIndex, 1);
+      const [beats] = chordBeats.splice(fromIndex, 1);
+      if (fromIndex < insertIndex) insertIndex--;
+      tokens.splice(insertIndex, 0, token);
+      currentChords.splice(insertIndex, 0, chord);
+      chordBeats.splice(insertIndex, 0, beats);
+
+      currentProgressionTokens = tokens;
+      input.value = tokens.join(" ");
+      selectedPopularId = null;
+      selectedChordIndex = insertIndex;
+      playbackProgress = currentChords.map(() => 0);
+      beatMemory = createBeatMemory(currentChords, chordBeats);
+      renderChordNames(currentChords);
+      updatePopularButtons();
+      updateCopyButtonState();
+    }
+
     function renderChordNames(chords) {
       display.innerHTML = "";
 
@@ -2159,8 +2209,96 @@
         const beatCount = chordBeats[index] || 4;
         const card = document.createElement("div");
         card.className = "chord-card";
+        card.dataset.index = String(index);
+        card.draggable = !isPlaying;
         card.style.setProperty("--beat-count", beatCount);
         card.classList.toggle("selected", index === selectedChordIndex);
+
+        card.addEventListener("dragstart", event => {
+          if (isPlaying || event.target.closest(".chord-beat-controls")) {
+            event.preventDefault();
+            return;
+          }
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", String(index));
+          card.classList.add("dragging");
+          selectChord(index);
+        });
+        card.addEventListener("dragover", event => {
+          if (isPlaying) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+          card.classList.add("drop-target");
+        });
+        card.addEventListener("dragleave", event => {
+          if (!card.contains(event.relatedTarget)) card.classList.remove("drop-target");
+        });
+        card.addEventListener("drop", event => {
+          event.preventDefault();
+          const fromIndex = Number(event.dataTransfer.getData("text/plain"));
+          const after = event.clientX > card.getBoundingClientRect().left + card.offsetWidth / 2;
+          reorderChord(fromIndex, index, after);
+        });
+        card.addEventListener("dragend", () => {
+          display.querySelectorAll(".chord-card").forEach(element => {
+            element.classList.remove("dragging", "drop-target");
+          });
+        });
+
+        card.addEventListener("touchstart", event => {
+          if (isPlaying || event.target.closest(".chord-beat-controls")) return;
+          const touch = event.changedTouches[0];
+          const state = {
+            card, index, startX: touch.clientX, startY: touch.clientY,
+            x: touch.clientX, y: touch.clientY, active: false, timer: null
+          };
+          touchReorderState = state;
+          state.timer = setTimeout(() => {
+            if (touchReorderState !== state || isPlaying) return;
+            state.active = true;
+            card.classList.add("dragging");
+            selectChord(index);
+          }, 450);
+        }, { passive: true });
+        card.addEventListener("touchmove", event => {
+          const state = touchReorderState;
+          if (!state || state.card !== card) return;
+          const touch = event.changedTouches[0];
+          state.x = touch.clientX;
+          state.y = touch.clientY;
+          if (!state.active && Math.hypot(state.x - state.startX, state.y - state.startY) > 10) {
+            clearTimeout(state.timer);
+            touchReorderState = null;
+            return;
+          }
+          if (!state.active) return;
+          event.preventDefault();
+          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("drop-target"));
+          const target = document.elementFromPoint(state.x, state.y)?.closest(".chord-card");
+          if (target && display.contains(target)) target.classList.add("drop-target");
+        }, { passive: false });
+        card.addEventListener("touchend", event => {
+          const state = touchReorderState;
+          if (!state || state.card !== card) return;
+          clearTimeout(state.timer);
+          touchReorderState = null;
+          if (!state.active) return;
+          const touch = event.changedTouches[0];
+          const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(".chord-card");
+          if (target && display.contains(target)) {
+            const targetIndex = Number(target.dataset.index);
+            const rect = target.getBoundingClientRect();
+            reorderChord(index, targetIndex, touch.clientX > rect.left + rect.width / 2);
+          }
+          suppressChordClickUntil = Date.now() + 500;
+          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-target"));
+        }, { passive: true });
+        card.addEventListener("touchcancel", () => {
+          if (touchReorderState?.card !== card) return;
+          clearTimeout(touchReorderState.timer);
+          touchReorderState = null;
+          card.classList.remove("dragging", "drop-target");
+        }, { passive: true });
 
         const item = document.createElement("div");
         item.className = "chord-item";
@@ -2173,7 +2311,10 @@
         );
 
         item.classList.toggle("active", index === selectedChordIndex);
-        item.addEventListener("click", () => selectChord(index));
+        item.addEventListener("click", () => {
+          if (Date.now() < suppressChordClickUntil) return;
+          selectChord(index);
+        });
 
         item.addEventListener("keydown", event => {
           if (event.key === "Enter" || event.key === " ") {
@@ -2242,6 +2383,7 @@
         const chords = parseProgression();
 
         currentChords = chords;
+        currentProgressionTokens = getProgressionTokens();
         chordBeats = resetBeats
           ? chords.map(() => 4)
           : preserveAllBeats
@@ -2262,6 +2404,7 @@
 
       } catch (error) {
         currentChords = [];
+        currentProgressionTokens = [];
         chordBeats = [];
         playbackProgress = [];
 
