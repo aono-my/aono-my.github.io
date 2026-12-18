@@ -228,7 +228,7 @@
       flex-direction: column;
       align-items: flex-end;
       min-height: 44px;
-      margin-top: -8px;
+      flex: 0 0 auto;
       visibility: hidden;
     }
 
@@ -247,6 +247,18 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+
+    .progression-hint-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .progression-hint-text {
+      flex: 1 1 auto;
+      min-width: 0;
     }
 
     .progression-heading h2 {
@@ -758,28 +770,32 @@
         </div>
       </div>
 
-      <p id="progressionHint">
-        コードを選択すると構成音を表示。<br>
-        停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
-      </p>
-      <div class="progression-copy-controls" id="progressionCopyControls">
-        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
-        <div class="progression-copy-icons">
-          <button type="button" id="copyProgressionButton"
-            aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="13" rx="2" />
-              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
-            </svg>
-          </button>
-          <button type="button" id="exportMidiButton" disabled
-            aria-label="MIDIファイルをダウンロード"
-            title="MIDIファイルをダウンロード">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
-              <path d="M5 15v5h14v-5" />
-            </svg>
-          </button>
+      <div id="progressionHint">
+        <div>コードを選択すると構成音を表示。</div>
+        <div class="progression-hint-row">
+          <span class="progression-hint-text">
+            停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
+          </span>
+          <div class="progression-copy-controls" id="progressionCopyControls">
+            <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+            <div class="progression-copy-icons">
+              <button type="button" id="copyProgressionButton"
+                aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
+                </svg>
+              </button>
+              <button type="button" id="exportMidiButton" disabled
+                aria-label="MIDIファイルをダウンロード"
+                title="MIDIファイルをダウンロード">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+                  <path d="M5 15v5h14v-5" />
+                </svg>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
       <div id="progressionDisplay"></div>
