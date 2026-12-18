@@ -1657,43 +1657,34 @@
         button.setAttribute("aria-pressed", "false");
       });
 
-      if (!input.value.trim()) return;
+      if (currentChords.length === 0) return;
 
-      try {
-        const chords = parseProgression();
+      const actualRoots = currentChords.map(chord => chord.root);
 
-        if (chords.length === 0) return;
+      for (const [id, progression] of Object.entries(
+        POPULAR_PROGRESSIONS
+      )) {
+        let matched = matchesRoots(
+          actualRoots,
+          progression.roots
+        );
 
-        const actualRoots = chords.map(chord => chord.root);
-
-        for (const [id, progression] of Object.entries(
-          POPULAR_PROGRESSIONS
-        )) {
-          let matched = matchesRoots(
-            actualRoots,
-            progression.roots
+        if (!matched && progression.alternativeRoots) {
+          matched = progression.alternativeRoots.some(
+            alternative => matchesRoots(actualRoots, alternative)
           );
-
-          if (!matched && progression.alternativeRoots) {
-            matched = progression.alternativeRoots.some(
-              alternative => matchesRoots(actualRoots, alternative)
-            );
-          }
-
-          if (matched) {
-            const button = document.querySelector(
-              `.popular-button[data-progression="${id}"]`
-            );
-
-            if (button) {
-              button.classList.add("active");
-              button.setAttribute("aria-pressed", "true");
-            }
-          }
         }
 
-      } catch (error) {
-        /* 不正な入力の場合は全ボタン消灯 */
+        if (matched) {
+          const button = document.querySelector(
+            `.popular-button[data-progression="${id}"]`
+          );
+
+          if (button) {
+            button.classList.add("active");
+            button.setAttribute("aria-pressed", "true");
+          }
+        }
       }
     }
 
