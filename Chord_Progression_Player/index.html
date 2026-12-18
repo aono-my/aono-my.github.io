@@ -231,6 +231,16 @@
       font-size: 18px;
     }
 
+    #progressionHint {
+      margin: -4px 0 8px;
+      color: #888;
+      font-size: 12px;
+    }
+
+    #progressionHint[hidden] {
+      display: none;
+    }
+
     #resetBeatsButton {
       padding: 3px 6px;
       border: 0;
@@ -710,6 +720,9 @@
         </div>
       </div>
 
+      <p id="progressionHint" hidden>
+        コードを選択すると構成音を表示。停止中は「−／＋」で拍数を変更可能。
+      </p>
       <div id="progressionDisplay"></div>
 
       <!-- 構成音表示 -->
@@ -817,6 +830,7 @@
       "copyProgressionStatus"
     );
     const exportMidiButton = document.getElementById("exportMidiButton");
+    const progressionHint = document.getElementById("progressionHint");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
@@ -965,6 +979,7 @@
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
+      progressionHint.hidden = !hasDisplayedChords;
     }
 
     function resetAllChordBeats() {
