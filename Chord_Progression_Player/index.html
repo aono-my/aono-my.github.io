@@ -1137,7 +1137,15 @@
 
     function updateButtonState() {
       const hasInput = input.value.trim().length > 0;
+      const editingLocked = isPlaying;
 
+      input.disabled = editingLocked;
+      keySelect.disabled = editingLocked;
+      scaleSelect.disabled = editingLocked;
+      bpmInput.disabled = editingLocked;
+      popularButtons.forEach(button => {
+        button.disabled = editingLocked;
+      });
       playButton.disabled = !hasInput || isPlaying;
       stopButton.disabled = !hasInput;
     }
@@ -2410,11 +2418,18 @@
       );
 
       const beatDuration = 60 / bpm;
+      const playbackChords = chords.map(chord => ({
+        ...chord,
+        intervals: [...chord.intervals]
+      }));
+      const playbackBeats = playbackChords.map((_, index) =>
+        chordBeats[index] || 4
+      );
 
       isPlaying = true;
       updateCopyButtonState();
       stopRequested = false;
-      playbackProgress = chords.map(() => 0);
+      playbackProgress = playbackChords.map(() => 0);
       playbackChordIndex = -1;
       playbackBeatIndex = -1;
       display.querySelectorAll(".chord-beat-controls")
@@ -2434,21 +2449,21 @@
 
         if (stopRequested) return;
 
-        currentChords = chords;
-        renderChordNames(chords);
+        currentChords = playbackChords;
+        renderChordNames(playbackChords);
 
         do {
-          if (playbackProgress.length !== chords.length) {
-            playbackProgress = chords.map(() => 0);
+          if (playbackProgress.length !== playbackChords.length) {
+            playbackProgress = playbackChords.map(() => 0);
           }
 
-          for (let i = 0; i < chords.length; i++) {
+          for (let i = 0; i < playbackChords.length; i++) {
             if (stopRequested) break;
 
             highlightChord(i);
-            playChord(chords[i], beatDuration * 16);
+            playChord(playbackChords[i], beatDuration * 16);
 
-            for (let beat = 0; beat < chordBeats[i]; beat++) {
+            for (let beat = 0; beat < playbackBeats[i]; beat++) {
               playbackBeatIndex = beat;
               playbackProgress[i] = beat;
               updateBeatDots();
@@ -2466,7 +2481,7 @@
           }
 
           if (loopCheckbox.checked && !stopRequested) {
-            playbackProgress = chords.map(() => 0);
+            playbackProgress = playbackChords.map(() => 0);
             playbackChordIndex = -1;
             playbackBeatIndex = -1;
             updateBeatDots();
@@ -2520,7 +2535,7 @@
         });
 
         renderDetailDisplay();
-        playbackProgress = chords.map(() => 0);
+        playbackProgress = playbackChords.map(() => 0);
         playbackChordIndex = -1;
         playbackBeatIndex = -1;
         updateBeatDots();
