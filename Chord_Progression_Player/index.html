@@ -225,18 +225,28 @@
 
     .progression-copy-controls {
       display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-height: 44px;
+      margin-top: -8px;
+      visibility: hidden;
+    }
+
+    .progression-copy-controls.available {
+      visibility: visible;
+    }
+
+    .progression-copy-icons {
+      display: flex;
       align-items: center;
       gap: 6px;
+      height: 30px;
     }
 
     .progression-title-actions {
       display: flex;
       align-items: center;
       gap: 12px;
-    }
-
-    .progression-copy-controls[hidden] {
-      display: none;
     }
 
     .progression-heading h2 {
@@ -335,12 +345,11 @@
     }
 
     #copyProgressionStatus {
+      min-height: 14px;
       color: #777;
       font-size: 12px;
-    }
-
-    #copyProgressionStatus:empty {
-      display: none;
+      line-height: 14px;
+      text-align: right;
     }
 
     .chord-card {
@@ -745,10 +754,17 @@
         <div class="progression-title-actions">
           <h2>コード進行</h2>
           <button type="button" id="resetBeatsButton" disabled
-            title="全てのコードを4拍に戻す">↻ リセット</button>
+            title="全てのコードを4拍に戻す">↻ 拍数リセット</button>
         </div>
-        <div class="progression-copy-controls" id="progressionCopyControls" hidden>
-          <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+      </div>
+
+      <p id="progressionHint">
+        コードを選択すると構成音を表示。<br>
+        停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
+      </p>
+      <div class="progression-copy-controls" id="progressionCopyControls">
+        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+        <div class="progression-copy-icons">
           <button type="button" id="copyProgressionButton"
             aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -756,7 +772,7 @@
               <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
             </svg>
           </button>
-          <button type="button" id="exportMidiButton"
+          <button type="button" id="exportMidiButton" disabled
             aria-label="MIDIファイルをダウンロード"
             title="MIDIファイルをダウンロード">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -766,11 +782,6 @@
           </button>
         </div>
       </div>
-
-      <p id="progressionHint">
-        コードを選択すると構成音を表示。<br>
-        停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
-      </p>
       <div id="progressionDisplay"></div>
 
       <!-- 構成音表示 -->
@@ -1026,7 +1037,10 @@
       const hasDisplayedChords =
         display.querySelectorAll(".chord-item").length > 0;
 
-      progressionCopyControls.hidden = !hasDisplayedChords;
+      progressionCopyControls.classList.toggle(
+        "available",
+        hasDisplayedChords
+      );
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
