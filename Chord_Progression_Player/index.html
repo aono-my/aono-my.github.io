@@ -362,6 +362,11 @@
       cursor: grabbing;
     }
 
+    .chord-card.reorder-disabled,
+    .chord-card.reorder-disabled .chord-item {
+      cursor: default;
+    }
+
     .chord-card.drop-before::before,
     .chord-card.drop-after::after {
       position: absolute;
@@ -2256,6 +2261,7 @@
         card.className = "chord-card";
         card.dataset.index = String(index);
         card.draggable = !isPlaying;
+        card.classList.toggle("reorder-disabled", isPlaying);
         card.style.setProperty("--beat-count", beatCount);
         card.classList.toggle("selected", index === selectedChordIndex);
 
@@ -2613,6 +2619,10 @@
       playbackProgress = playbackChords.map(() => 0);
       playbackChordIndex = -1;
       playbackBeatIndex = -1;
+      display.querySelectorAll(".chord-card").forEach(card => {
+        card.draggable = false;
+        card.classList.add("reorder-disabled");
+      });
       display.querySelectorAll(".chord-beat-controls")
         .forEach(controls => {
           controls.hidden = true;
@@ -2708,6 +2718,7 @@
         selectedChordIndex = -1;
         display.querySelectorAll(".chord-card").forEach(card => {
           card.draggable = true;
+          card.classList.remove("reorder-disabled");
           card.classList.remove("selected");
           card.querySelector(".chord-item").classList.remove(
             "active",
