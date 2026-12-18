@@ -2707,6 +2707,7 @@
 
         selectedChordIndex = -1;
         display.querySelectorAll(".chord-card").forEach(card => {
+          card.draggable = true;
           card.classList.remove("selected");
           card.querySelector(".chord-item").classList.remove(
             "active",
