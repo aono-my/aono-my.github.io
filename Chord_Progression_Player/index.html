@@ -218,14 +218,17 @@
     .progression-heading {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
       min-height: 30px;
       margin-bottom: 6px;
     }
 
     .progression-copy-controls {
       display: flex;
-      align-items: flex-end;
+      align-items: center;
+      gap: 6px;
       flex: 0 0 auto;
       visibility: hidden;
     }
@@ -241,29 +244,24 @@
       height: 30px;
     }
 
-    .progression-title-actions {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .progression-hint-row {
+    .progression-hint-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      min-height: 30px;
     }
 
-    .progression-hint-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .progression-hint-intro {
-      flex: 1 1 auto;
+    .progression-heading-hint {
+      flex: 1 1 180px;
       min-width: 0;
+      color: #888;
+      font-size: 12px;
+      visibility: hidden;
+    }
+
+    .progression-heading-hint.visible {
+      visibility: visible;
     }
 
     .progression-hint-text {
@@ -777,25 +775,21 @@
 
     <div class="progression-section">
       <div class="progression-heading">
-        <div class="progression-title-actions">
-          <h2>コード進行</h2>
-          <button type="button" id="resetBeatsButton" disabled
-            title="全てのコードを4拍に戻す">↻ 拍数リセット</button>
-        </div>
+        <h2>コード進行</h2>
+        <span id="progressionIntro" class="progression-heading-hint">
+          コードを選択すると構成音を表示。
+        </span>
       </div>
 
       <div id="progressionHint">
-        <div class="progression-hint-top">
-          <span class="progression-hint-intro">
-            コードを選択すると構成音を表示。
-          </span>
-          <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+        <div class="progression-hint-text">
+          停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
         </div>
-        <div class="progression-hint-row">
-          <span class="progression-hint-text">
-            停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
-          </span>
+        <div class="progression-hint-toolbar">
+          <button type="button" id="resetBeatsButton" disabled
+            title="全てのコードを4拍に戻す">↻ 拍数リセット</button>
           <div class="progression-copy-controls" id="progressionCopyControls">
+            <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
             <div class="progression-copy-icons">
               <button type="button" id="copyProgressionButton"
                 aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
@@ -923,6 +917,7 @@
     );
     const exportMidiButton = document.getElementById("exportMidiButton");
     const progressionHint = document.getElementById("progressionHint");
+    const progressionIntro = document.getElementById("progressionIntro");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
@@ -1079,6 +1074,7 @@
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
       progressionHint.classList.toggle("visible", hasDisplayedChords);
+      progressionIntro.classList.toggle("visible", hasDisplayedChords);
     }
 
     function resetAllChordBeats() {
