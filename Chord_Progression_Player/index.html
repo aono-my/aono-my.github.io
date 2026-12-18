@@ -226,7 +226,11 @@
     .progression-copy-controls {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 6px;
+      width: 100%;
+      min-height: 30px;
+      margin-top: 4px;
     }
 
     .progression-title-actions {
@@ -335,6 +339,7 @@
     }
 
     #copyProgressionStatus {
+      margin-right: auto;
       color: #777;
       font-size: 12px;
     }
@@ -747,24 +752,6 @@
           <button type="button" id="resetBeatsButton" disabled
             title="全てのコードを4拍に戻す">↻ リセット</button>
         </div>
-        <div class="progression-copy-controls" id="progressionCopyControls" hidden>
-          <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
-          <button type="button" id="copyProgressionButton"
-            aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="8" y="8" width="12" height="13" rx="2" />
-              <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
-            </svg>
-          </button>
-          <button type="button" id="exportMidiButton"
-            aria-label="MIDIファイルをダウンロード"
-            title="MIDIファイルをダウンロード">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
-              <path d="M5 15v5h14v-5" />
-            </svg>
-          </button>
-        </div>
       </div>
 
       <p id="progressionHint">
@@ -772,6 +759,24 @@
         停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
       </p>
       <div id="progressionDisplay"></div>
+      <div class="progression-copy-controls" id="progressionCopyControls" hidden>
+        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
+        <button type="button" id="copyProgressionButton"
+          aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="8" y="8" width="12" height="13" rx="2" />
+            <path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2" />
+          </svg>
+        </button>
+        <button type="button" id="exportMidiButton"
+          aria-label="MIDIファイルをダウンロード"
+          title="MIDIファイルをダウンロード">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4" />
+            <path d="M5 15v5h14v-5" />
+          </svg>
+        </button>
+      </div>
 
       <!-- 構成音表示 -->
 
