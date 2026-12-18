@@ -108,6 +108,21 @@
       box-shadow: 0 0 4px rgba(128, 216, 232, 0.4);
     }
 
+    .popular-button:disabled {
+      background: #f7f7f7;
+      border: 1px solid #e4e4e4;
+      color: #aaa;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .popular-button.active:disabled {
+      background: #f0f8fa;
+      border: 2px solid #c6e5ea;
+      padding: 4px 8px;
+      color: #80999d;
+    }
+
     .settings {
       display: grid;
       grid-template-columns: 1fr 1fr;
