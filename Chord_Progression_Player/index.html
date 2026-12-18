@@ -345,6 +345,7 @@
 
     .chord-card {
       --beat-count: 4;
+      position: relative;
       flex: 0 0 auto;
       width: calc(var(--beat-count) * 16px + 8px);
       min-width: 72px;
@@ -361,9 +362,25 @@
       cursor: grabbing;
     }
 
-    .chord-card.drop-target {
-      outline: 2px dashed #80d8e8;
-      outline-offset: 2px;
+    .chord-card.drop-before::before,
+    .chord-card.drop-after::after {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      border-radius: 3px;
+      background: #55c9dc;
+      content: "";
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .chord-card.drop-before::before {
+      left: -6px;
+    }
+
+    .chord-card.drop-after::after {
+      right: -6px;
     }
 
     .chord-item {
@@ -956,6 +973,7 @@
     let currentProgressionTokens = [];
     let touchReorderState = null;
     let suppressChordClickUntil = 0;
+    let draggedChordIndex = -1;
     let chordBeats = [];
     let beatMemory = [];
     let playbackProgress = [];
@@ -2202,6 +2220,42 @@
       updateCopyButtonState();
     }
 
+    function getDropPosition(clientX, clientY) {
+      const cards = [...display.querySelectorAll(".chord-card")]
+        .filter(card => !card.classList.contains("dragging"));
+      let nearest = null;
+      let nearestDistance = Infinity;
+
+      cards.forEach(card => {
+        const rect = card.getBoundingClientRect();
+        const dx = Math.max(rect.left - clientX, 0, clientX - rect.right);
+        const dy = Math.max(rect.top - clientY, 0, clientY - rect.bottom);
+        const distance = dx * dx + dy * dy;
+        if (distance < nearestDistance) {
+          nearest = card;
+          nearestDistance = distance;
+        }
+      });
+
+      if (!nearest) return null;
+      return {
+        index: Number(nearest.dataset.index),
+        after: clientX >= nearest.getBoundingClientRect().left + nearest.offsetWidth / 2
+      };
+    }
+
+    function updateDropMarker(clientX, clientY) {
+      display.querySelectorAll(".chord-card").forEach(card => {
+        card.classList.remove("drop-before", "drop-after");
+      });
+      const position = getDropPosition(clientX, clientY);
+      if (position) {
+        const card = display.querySelector(`.chord-card[data-index="${position.index}"]`);
+        card?.classList.add(position.after ? "drop-after" : "drop-before");
+      }
+      return position;
+    }
+
     function renderChordNames(chords) {
       display.innerHTML = "";
 
@@ -2221,28 +2275,13 @@
           }
           event.dataTransfer.effectAllowed = "move";
           event.dataTransfer.setData("text/plain", String(index));
+          draggedChordIndex = index;
           card.classList.add("dragging");
           selectChord(index);
         });
-        card.addEventListener("dragover", event => {
-          if (isPlaying) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "move";
-          card.classList.add("drop-target");
-        });
-        card.addEventListener("dragleave", event => {
-          if (!card.contains(event.relatedTarget)) card.classList.remove("drop-target");
-        });
-        card.addEventListener("drop", event => {
-          event.preventDefault();
-          const fromIndex = Number(event.dataTransfer.getData("text/plain"));
-          const after = event.clientX > card.getBoundingClientRect().left + card.offsetWidth / 2;
-          reorderChord(fromIndex, index, after);
-        });
         card.addEventListener("dragend", () => {
-          display.querySelectorAll(".chord-card").forEach(element => {
-            element.classList.remove("dragging", "drop-target");
-          });
+          draggedChordIndex = -1;
+          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-before", "drop-after"));
         });
 
         card.addEventListener("touchstart", event => {
@@ -2273,9 +2312,7 @@
           }
           if (!state.active) return;
           event.preventDefault();
-          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("drop-target"));
-          const target = document.elementFromPoint(state.x, state.y)?.closest(".chord-card");
-          if (target && display.contains(target)) target.classList.add("drop-target");
+          updateDropMarker(state.x, state.y);
         }, { passive: false });
         card.addEventListener("touchend", event => {
           const state = touchReorderState;
@@ -2284,20 +2321,18 @@
           touchReorderState = null;
           if (!state.active) return;
           const touch = event.changedTouches[0];
-          const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest(".chord-card");
-          if (target && display.contains(target)) {
-            const targetIndex = Number(target.dataset.index);
-            const rect = target.getBoundingClientRect();
-            reorderChord(index, targetIndex, touch.clientX > rect.left + rect.width / 2);
+          const position = updateDropMarker(touch.clientX, touch.clientY);
+          if (position) {
+            reorderChord(index, position.index, position.after);
           }
           suppressChordClickUntil = Date.now() + 500;
-          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-target"));
+          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-before", "drop-after"));
         }, { passive: true });
         card.addEventListener("touchcancel", () => {
           if (touchReorderState?.card !== card) return;
           clearTimeout(touchReorderState.timer);
           touchReorderState = null;
-          card.classList.remove("dragging", "drop-target");
+          card.classList.remove("dragging", "drop-before", "drop-after");
         }, { passive: true });
 
         const item = document.createElement("div");
@@ -2698,6 +2733,21 @@
     }
 
     /* イベント設定 */
+
+    display.addEventListener("dragover", event => {
+      if (isPlaying || draggedChordIndex < 0) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      updateDropMarker(event.clientX, event.clientY);
+    });
+
+    display.addEventListener("drop", event => {
+      if (isPlaying || draggedChordIndex < 0) return;
+      event.preventDefault();
+      const position = updateDropMarker(event.clientX, event.clientY);
+      if (position) reorderChord(draggedChordIndex, position.index, position.after);
+      draggedChordIndex = -1;
+    });
 
     input.addEventListener("input", () => {
       selectedPopularId = null;
