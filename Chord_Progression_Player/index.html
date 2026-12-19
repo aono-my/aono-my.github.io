@@ -258,6 +258,13 @@
       min-height: 30px;
     }
 
+    .progression-reset-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
     .progression-heading-hint,
     .progression-instruction {
       display: block;
@@ -289,7 +296,8 @@
       visibility: visible;
     }
 
-    #resetBeatsButton {
+    #resetBeatsButton,
+    #resetReorderButton {
       flex: 0 0 auto;
       padding: 3px 4px;
       border: 0;
@@ -301,17 +309,20 @@
       cursor: pointer;
     }
 
-    #resetBeatsButton:hover:not(:disabled) {
+    #resetBeatsButton:hover:not(:disabled),
+    #resetReorderButton:hover:not(:disabled) {
       background: #f1f1f1;
       color: #555;
     }
 
-    #resetBeatsButton:focus-visible {
+    #resetBeatsButton:focus-visible,
+    #resetReorderButton:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
     }
 
-    #resetBeatsButton:disabled {
+    #resetBeatsButton:disabled,
+    #resetReorderButton:disabled {
       color: #bbb;
       cursor: default;
     }
@@ -792,8 +803,12 @@
 
       <div id="progressionHint">
         <div class="progression-hint-toolbar">
-          <button type="button" id="resetBeatsButton" disabled
-            title="全てのコードを4拍に戻す">拍数リセット</button>
+          <div class="progression-reset-controls">
+            <button type="button" id="resetBeatsButton" disabled
+              title="全てのコードを4拍に戻す">拍数リセット</button>
+            <button type="button" id="resetReorderButton" disabled
+              title="並べ替え前の順番に戻す">並べ替えリセット</button>
+          </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
             <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
             <div class="progression-copy-icons">
@@ -926,6 +941,7 @@
     const progressionIntro = document.getElementById("progressionIntro");
     const progressionInstruction = document.getElementById("progressionInstruction");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
+    const resetReorderButton = document.getElementById("resetReorderButton");
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
     );
@@ -1024,6 +1040,8 @@
 
     let currentChords = [];
     let currentProgressionTokens = [];
+    let reorderBaseTokens = [];
+    let reorderBasePopularId = null;
     let touchReorderState = null;
     let suppressChordClickUntil = 0;
     let draggedChordIndex = -1;
@@ -1069,6 +1087,16 @@
       });
     }
 
+    function hasReorderedProgression() {
+      return (
+        reorderBaseTokens.length > 0 &&
+        reorderBaseTokens.length === currentProgressionTokens.length &&
+        reorderBaseTokens.some(
+          (token, index) => token !== currentProgressionTokens[index]
+        )
+      );
+    }
+
     function updateCopyButtonState() {
       const hasDisplayedChords =
         display.querySelectorAll(".chord-item").length > 0;
@@ -1080,6 +1108,8 @@
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
+      resetReorderButton.disabled =
+        !hasDisplayedChords || isPlaying || !hasReorderedProgression();
       progressionHint.classList.toggle("visible", hasDisplayedChords);
       progressionIntro.classList.toggle("visible", hasDisplayedChords);
       progressionInstruction.classList.toggle("visible", hasDisplayedChords);
@@ -1094,6 +1124,15 @@
       renderChordNames(currentChords);
       renderDetailDisplay();
       updateBeatDots();
+    }
+
+    function resetChordOrder() {
+      if (isPlaying || !hasReorderedProgression()) return;
+
+      input.value = reorderBaseTokens.join(" ");
+      selectedPopularId = reorderBasePopularId;
+      renderProgression({ saveReorderBase: false });
+      updateButtonState();
     }
 
     async function copyDisplayedProgression() {
@@ -2502,7 +2541,8 @@
 
     function renderProgression({
       resetBeats = false,
-      preserveAllBeats = false
+      preserveAllBeats = false,
+      saveReorderBase = true
     } = {}) {
       display.innerHTML = "";
       clearError();
@@ -2513,6 +2553,13 @@
 
         currentChords = chords;
         currentProgressionTokens = getProgressionTokens();
+        if (chords.length === 0) {
+          reorderBaseTokens = [];
+          reorderBasePopularId = null;
+        } else if (saveReorderBase) {
+          reorderBaseTokens = [...currentProgressionTokens];
+          reorderBasePopularId = selectedPopularId;
+        }
         chordBeats = resetBeats
           ? chords.map(() => 4)
           : preserveAllBeats
@@ -2894,19 +2941,28 @@
               input.value,
               semitones
             );
+            if (reorderBaseTokens.length > 0) {
+              reorderBaseTokens = transposeDirectChordProgression(
+                reorderBaseTokens.join(" "),
+                semitones
+              ).split(/\s+/).filter(Boolean);
+            }
           }
         }
       }
 
       previousKeyValue = keySelect.value;
 
-      renderProgression({ preserveAllBeats: true });
+      renderProgression({
+        preserveAllBeats: true,
+        saveReorderBase: selectedPopularId !== null
+      });
       updateButtonState();
       updatePopularButtons();
     });
 
     scaleSelect.addEventListener("change", () => {
-      renderProgression({ preserveAllBeats: true });
+      renderProgression({ preserveAllBeats: true, saveReorderBase: false });
     });
 
     /*
@@ -2923,6 +2979,7 @@
     );
     exportMidiButton.addEventListener("click", downloadMidiFile);
     resetBeatsButton.addEventListener("click", resetAllChordBeats);
+    resetReorderButton.addEventListener("click", resetChordOrder);
 
     document.addEventListener("click", event => {
       if (event.target.closest(".chord-card")) return;
