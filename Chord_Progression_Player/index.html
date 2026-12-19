@@ -1178,18 +1178,8 @@
       updateButtonState();
     }
 
-    async function copyDisplayedProgression() {
-      const chordNames = [...display.querySelectorAll(".chord-item")]
-        .map(item => item.textContent.trim());
-
-      if (chordNames.length === 0) return;
-
-      try {
-        await navigator.clipboard.writeText(chordNames.join(" "));
-        copyProgressionStatus.textContent = "コード進行をコピーしました";
-      } catch (error) {
-        copyProgressionStatus.textContent = "コピーできませんでした";
-      }
+    function showActionStatus(message) {
+      copyProgressionStatus.textContent = message;
 
       if (copyStatusTimer) {
         clearTimeout(copyStatusTimer);
@@ -1199,6 +1189,20 @@
         copyProgressionStatus.textContent = "";
         copyStatusTimer = null;
       }, 1800);
+    }
+
+    async function copyDisplayedProgression() {
+      const chordNames = [...display.querySelectorAll(".chord-item")]
+        .map(item => item.textContent.trim());
+
+      if (chordNames.length === 0) return;
+
+      try {
+        await navigator.clipboard.writeText(chordNames.join(" "));
+        showActionStatus("コード進行をコピーしました");
+      } catch (error) {
+        showActionStatus("コピーできませんでした");
+      }
     }
 
     function encodeVariableLength(value) {
@@ -1302,22 +1306,27 @@
     function downloadMidiFile() {
       if (isPlaying || currentChords.length === 0) return;
 
-      const bpm = Math.max(
-        40,
-        Math.min(240, Number(bpmInput.value) || 120)
-      );
-      const midiData = buildMidiFile(
-        currentChords,
-        chordBeats,
-        bpm
-      );
-      const midiBlob = new Blob([midiData], { type: "audio/midi" });
-      const downloadUrl = URL.createObjectURL(midiBlob);
-      const link = document.createElement("a");
-      link.href = downloadUrl;
-      link.download = "chord-progression.mid";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+      try {
+        const bpm = Math.max(
+          40,
+          Math.min(240, Number(bpmInput.value) || 120)
+        );
+        const midiData = buildMidiFile(
+          currentChords,
+          chordBeats,
+          bpm
+        );
+        const midiBlob = new Blob([midiData], { type: "audio/midi" });
+        const downloadUrl = URL.createObjectURL(midiBlob);
+        const link = document.createElement("a");
+        link.href = downloadUrl;
+        link.download = "chord-progression.mid";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
+        showActionStatus("MIDIをダウンロードしました");
+      } catch (error) {
+        showActionStatus("ダウンロードできませんでした");
+      }
     }
 
     function updateButtonState() {
