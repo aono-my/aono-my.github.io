@@ -126,8 +126,18 @@
       margin-top: 20px;
     }
 
-    .settings>div:nth-child(3),
-    .settings>div:nth-child(4) {
+    .settings-bpm-instrument {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(84px, 104px) 1fr;
+      gap: 14px;
+    }
+
+    .settings-bpm-instrument > div {
+      min-width: 0;
+    }
+
+    .settings-full {
       grid-column: 1 / -1;
     }
 
@@ -868,24 +878,26 @@
         </select>
       </div>
 
-      <div>
-        <label for="bpmInput">BPM</label>
-        <input id="bpmInput" type="number" min="40" max="240" value="120">
+      <div class="settings-bpm-instrument">
+        <div>
+          <label for="bpmInput">BPM</label>
+          <input id="bpmInput" type="number" min="40" max="240" value="120">
+        </div>
+
+        <div>
+          <label for="instrumentSelect">音色</label>
+          <select id="instrumentSelect">
+            <option value="acoustic_grand_piano">
+              アコースティックピアノ
+            </option>
+            <option value="acoustic_guitar_steel">
+              アコースティックギター
+            </option>
+          </select>
+        </div>
       </div>
 
-      <div>
-        <label for="instrumentSelect">音色</label>
-        <select id="instrumentSelect">
-          <option value="acoustic_grand_piano">
-            アコースティックピアノ
-          </option>
-          <option value="acoustic_guitar_steel">
-            アコースティックギター
-          </option>
-        </select>
-      </div>
-
-      <div>
+      <div class="settings-full">
         <div class="checkbox-row">
           <input type="checkbox" id="loopCheckbox" checked>
           <label for="loopCheckbox">ループ再生</label>
