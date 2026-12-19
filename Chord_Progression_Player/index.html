@@ -282,6 +282,10 @@
       visibility: visible;
     }
 
+    .mobile-line-break {
+      display: none;
+    }
+
     .progression-heading h2 {
       flex: 0 0 auto;
       display: inline-flex;
@@ -733,6 +737,10 @@
         order: 3;
         flex-basis: 100%;
       }
+
+      .mobile-line-break {
+        display: inline;
+      }
     }
 
     @media (max-width: 360px) {
@@ -922,7 +930,7 @@
               コードを選択すると構成音を表示。
             </span>
             <span id="progressionInstruction" class="progression-instruction">
-              停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
+              停止中は「−／＋」で拍数を変更、<br class="mobile-line-break">ドラッグで並べ替えが可能。
             </span>
           </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
