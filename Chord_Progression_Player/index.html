@@ -1440,9 +1440,9 @@
         link.download = "chord-progression.mid";
         link.click();
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-        showActionStatus("MIDIを\nダウンロードしました");
+        showActionStatus("MIDIを\n保存しました");
       } catch (error) {
-        showActionStatus("ダウンロード\nできませんでした");
+        showActionStatus("保存に\n失敗しました");
       }
     }
 
