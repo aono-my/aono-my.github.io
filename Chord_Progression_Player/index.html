@@ -1087,6 +1087,10 @@
       });
     }
 
+    function hasModifiedChordBeats() {
+      return chordBeats.some(beats => beats !== 4);
+    }
+
     function hasReorderedProgression() {
       return (
         reorderBaseTokens.length > 0 &&
@@ -1107,7 +1111,8 @@
       );
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
-      resetBeatsButton.disabled = !hasDisplayedChords || isPlaying;
+      resetBeatsButton.disabled =
+        !hasDisplayedChords || isPlaying || !hasModifiedChordBeats();
       resetReorderButton.disabled =
         !hasDisplayedChords || isPlaying || !hasReorderedProgression();
       progressionHint.classList.toggle("visible", hasDisplayedChords);
@@ -1116,7 +1121,9 @@
     }
 
     function resetAllChordBeats() {
-      if (isPlaying || currentChords.length === 0) return;
+      if (isPlaying || currentChords.length === 0 || !hasModifiedChordBeats()) {
+        return;
+      }
 
       chordBeats = currentChords.map(() => 4);
       beatMemory = createBeatMemory(currentChords, chordBeats);
@@ -1124,6 +1131,7 @@
       renderChordNames(currentChords);
       renderDetailDisplay();
       updateBeatDots();
+      updateCopyButtonState();
     }
 
     function resetChordOrder() {
@@ -2291,6 +2299,7 @@
 
       renderChordNames(currentChords);
       updateBeatDots();
+      updateCopyButtonState();
 
       const controls = display.querySelectorAll(
         ".chord-beat-controls"
