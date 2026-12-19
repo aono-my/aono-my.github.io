@@ -219,7 +219,7 @@
       align-items: center;
       justify-content: flex-start;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       min-height: 26px;
       margin-bottom: 6px;
     }
@@ -260,7 +260,7 @@
     .progression-reset-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex: 0 0 auto;
       visibility: hidden;
     }
@@ -312,7 +312,7 @@
       align-items: center;
       justify-content: center;
       height: 26px;
-      padding: 0 7px;
+      padding: 0 6px;
       border: 1px solid #ccc;
       border-radius: 6px;
       background: #fff;
@@ -477,11 +477,12 @@
     }
 
     #copyProgressionStatus {
+      margin-left: auto;
       color: #777;
-      font-size: 11px;
-      line-height: 1;
+      font-size: 10px;
+      line-height: 1.2;
       text-align: right;
-      white-space: nowrap;
+      white-space: pre-line;
     }
 
     #copyProgressionStatus:empty {
@@ -895,6 +896,7 @@
           <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
           <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
         </div>
+        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
       </div>
 
       <div id="progressionHint">
@@ -908,7 +910,6 @@
             </span>
           </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
-            <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
             <div class="progression-copy-icons">
               <button type="button" id="copyProgressionButton" aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1315,9 +1316,9 @@
 
       try {
         await navigator.clipboard.writeText(chordNames.join(" "));
-        showActionStatus("コード進行をコピーしました");
+        showActionStatus("コード進行を\nコピーしました");
       } catch (error) {
-        showActionStatus("コピーできませんでした");
+        showActionStatus("コピー\nできませんでした");
       }
     }
 
@@ -1439,9 +1440,9 @@
         link.download = "chord-progression.mid";
         link.click();
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-        showActionStatus("MIDIをダウンロードしました");
+        showActionStatus("MIDIを\nダウンロードしました");
       } catch (error) {
-        showActionStatus("ダウンロードできませんでした");
+        showActionStatus("ダウンロード\nできませんでした");
       }
     }
 
