@@ -1391,7 +1391,12 @@
       return result;
     }
 
-    function buildMidiFile(chords, beats, bpm) {
+    const MIDI_PROGRAMS = {
+      acoustic_grand_piano: 0,
+      acoustic_guitar_steel: 25
+    };
+
+    function buildMidiFile(chords, beats, bpm, program = 0) {
       const ticksPerBeat = 480;
       const microsecondsPerBeat = Math.round(60000000 / bpm);
       const trackEvents = [];
@@ -1405,7 +1410,7 @@
           trackEvents.push({
             tick: chordStartTick,
             priority: 1,
-            data: [0x90, note, 96]
+            data: [0x90, note, 100]
           });
           trackEvents.push({
             tick: chordEndTick,
@@ -1427,7 +1432,8 @@
         (microsecondsPerBeat >> 16) & 0xff,
         (microsecondsPerBeat >> 8) & 0xff,
         microsecondsPerBeat & 0xff,
-        0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08
+        0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08,
+        0x00, 0xc0, program & 0x7f
       ];
       let previousTick = 0;
 
@@ -1468,10 +1474,12 @@
           40,
           Math.min(240, Number(bpmInput.value) || 120)
         );
+        const program = MIDI_PROGRAMS[instrumentSelect.value] ?? 0;
         const midiData = buildMidiFile(
           currentChords,
           chordBeats,
-          bpm
+          bpm,
+          program
         );
         const midiBlob = new Blob([midiData], { type: "audio/midi" });
         const downloadUrl = URL.createObjectURL(midiBlob);
