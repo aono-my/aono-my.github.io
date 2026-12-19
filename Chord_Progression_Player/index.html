@@ -304,6 +304,7 @@
       visibility: visible;
     }
 
+    #bulkBeatButton,
     #resetBeatsButton,
     #resetReorderButton {
       flex: 0 0 auto;
@@ -327,6 +328,7 @@
         color 0.15s ease;
     }
 
+    #bulkBeatButton:hover:not(:disabled),
     #resetBeatsButton:hover:not(:disabled),
     #resetReorderButton:hover:not(:disabled) {
       background: #f3f3f3;
@@ -334,23 +336,86 @@
       color: #222;
     }
 
+    #bulkBeatButton:active:not(:disabled),
     #resetBeatsButton:active:not(:disabled),
     #resetReorderButton:active:not(:disabled) {
       background: #eaeaea;
     }
 
+    #bulkBeatButton:focus-visible,
     #resetBeatsButton:focus-visible,
     #resetReorderButton:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
     }
 
+    #bulkBeatButton:disabled,
     #resetBeatsButton:disabled,
     #resetReorderButton:disabled {
       background: #f7f7f7;
       border-color: #e4e4e4;
       color: #aaa;
       cursor: default;
+    }
+
+    .bulk-beat-control {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .bulk-beat-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 20;
+      min-width: 120px;
+      padding: 4px;
+      border: 1px solid #d4d4d4;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bulk-beat-menu[hidden] {
+      display: none;
+    }
+
+    .bulk-beat-option {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 6px 10px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #333;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .bulk-beat-option:hover {
+      background: #f2f2f2;
+    }
+
+    .bulk-beat-option:active {
+      background: #e6f8fc;
+    }
+
+    .bulk-beat-option:focus-visible {
+      outline: 2px solid #80d8e8;
+      outline-offset: -2px;
+    }
+
+    .bulk-beat-divider {
+      height: 1px;
+      margin: 2px 4px;
+      background: #ececec;
     }
 
     #progressionDisplay {
@@ -808,6 +873,20 @@
       <div class="progression-heading">
         <h2>コード進行</h2>
         <div class="progression-reset-controls" id="progressionResetControls">
+          <div class="bulk-beat-control" id="bulkBeatControl">
+            <button type="button" id="bulkBeatButton" disabled
+              aria-haspopup="menu" aria-expanded="false"
+              title="全コードの拍数をまとめて変更">拍数一括変更</button>
+            <div class="bulk-beat-menu" id="bulkBeatMenu" role="menu" hidden>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">全コード 2拍</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="4">全コード 4拍</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="8">全コード 8拍</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="16">全コード 16拍</button>
+              <div class="bulk-beat-divider" role="separator"></div>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="1">+1拍</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">-1拍</button>
+            </div>
+          </div>
           <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
           <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
         </div>
@@ -950,6 +1029,8 @@
     const progressionHint = document.getElementById("progressionHint");
     const progressionIntro = document.getElementById("progressionIntro");
     const progressionInstruction = document.getElementById("progressionInstruction");
+    const bulkBeatButton = document.getElementById("bulkBeatButton");
+    const bulkBeatMenu = document.getElementById("bulkBeatMenu");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const resetReorderButton = document.getElementById("resetReorderButton");
     const progressionResetControls = document.getElementById(
@@ -1128,6 +1209,10 @@
       );
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
+      bulkBeatButton.disabled = !hasDisplayedChords || isPlaying;
+      if (bulkBeatButton.disabled) {
+        closeBulkBeatMenu();
+      }
       resetBeatsButton.disabled =
         !hasDisplayedChords || isPlaying || !hasModifiedChordBeats();
       resetReorderButton.disabled =
@@ -1135,6 +1220,36 @@
       progressionHint.classList.toggle("visible", hasDisplayedChords);
       progressionIntro.classList.toggle("visible", hasDisplayedChords);
       progressionInstruction.classList.toggle("visible", hasDisplayedChords);
+    }
+
+    function closeBulkBeatMenu() {
+      bulkBeatMenu.hidden = true;
+      bulkBeatButton.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleBulkBeatMenu() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      const willOpen = bulkBeatMenu.hidden;
+      bulkBeatMenu.hidden = !willOpen;
+      bulkBeatButton.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function applyBulkChordBeats({ set = null, delta = 0 }) {
+      if (isPlaying || currentChords.length === 0) return;
+
+      chordBeats = chordBeats.map(beats => {
+        const nextBeats = set !== null ? set : beats + delta;
+        return Math.max(1, Math.min(16, nextBeats));
+      });
+      beatMemory = createBeatMemory(currentChords, chordBeats);
+      playbackProgress = currentChords.map(() => 0);
+
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
+      updateCopyButtonState();
+      closeBulkBeatMenu();
     }
 
     function resetAllChordBeats() {
@@ -3013,15 +3128,36 @@
       copyDisplayedProgression
     );
     exportMidiButton.addEventListener("click", downloadMidiFile);
+    bulkBeatButton.addEventListener("click", toggleBulkBeatMenu);
+    bulkBeatMenu.addEventListener("click", event => {
+      const option = event.target.closest(".bulk-beat-option");
+      if (!option) return;
+
+      if (option.dataset.beatSet) {
+        applyBulkChordBeats({ set: Number(option.dataset.beatSet) });
+      } else if (option.dataset.beatDelta) {
+        applyBulkChordBeats({ delta: Number(option.dataset.beatDelta) });
+      }
+    });
     resetBeatsButton.addEventListener("click", resetAllChordBeats);
     resetReorderButton.addEventListener("click", resetChordOrder);
 
     document.addEventListener("click", event => {
+      if (!event.target.closest("#bulkBeatControl")) {
+        closeBulkBeatMenu();
+      }
+
       if (event.target.closest(".chord-card")) return;
 
       display.querySelectorAll(".chord-beat-controls").forEach(controls => {
         controls.hidden = true;
       });
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        closeBulkBeatMenu();
+      }
     });
 
     playButton.addEventListener("click", startPlayback);
