@@ -218,15 +218,8 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      margin-bottom: 6px;
-    }
-
-    .progression-action-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       flex-wrap: wrap;
-      gap: 6px 8px;
+      gap: 8px;
       min-height: 26px;
       margin-bottom: 6px;
     }
@@ -484,7 +477,6 @@
     }
 
     #copyProgressionStatus {
-      margin-left: auto;
       color: #777;
       font-size: 11px;
       line-height: 1;
@@ -885,9 +877,6 @@
     <div class="progression-section">
       <div class="progression-heading">
         <h2>コード進行</h2>
-      </div>
-
-      <div class="progression-action-bar">
         <div class="progression-reset-controls" id="progressionResetControls">
           <div class="bulk-beat-control" id="bulkBeatControl">
             <button type="button" id="bulkBeatButton" disabled
@@ -906,7 +895,6 @@
           <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
           <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
         </div>
-        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
       </div>
 
       <div id="progressionHint">
@@ -920,6 +908,7 @@
             </span>
           </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
+            <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
             <div class="progression-copy-icons">
               <button type="button" id="copyProgressionButton" aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
                 <svg viewBox="0 0 24 24" aria-hidden="true">
