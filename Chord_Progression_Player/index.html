@@ -399,17 +399,22 @@
       cursor: pointer;
     }
 
-    .bulk-beat-option:hover {
+    .bulk-beat-option:hover:not(:disabled) {
       background: #f2f2f2;
     }
 
-    .bulk-beat-option:active {
+    .bulk-beat-option:active:not(:disabled) {
       background: #e6f8fc;
     }
 
     .bulk-beat-option:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: -2px;
+    }
+
+    .bulk-beat-option:disabled {
+      color: #bbb;
+      cursor: default;
     }
 
     .bulk-beat-divider {
@@ -1210,6 +1215,7 @@
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       bulkBeatButton.disabled = !hasDisplayedChords || isPlaying;
+      updateBulkBeatMenuState();
       if (bulkBeatButton.disabled) {
         closeBulkBeatMenu();
       }
@@ -1222,6 +1228,18 @@
       progressionInstruction.classList.toggle("visible", hasDisplayedChords);
     }
 
+    function updateBulkBeatMenuState() {
+      const plusOneOption = bulkBeatMenu.querySelector('[data-beat-delta="1"]');
+      const minusOneOption = bulkBeatMenu.querySelector('[data-beat-delta="-1"]');
+      const allAtMax =
+        chordBeats.length === 0 || chordBeats.every(beats => beats >= 16);
+      const allAtMin =
+        chordBeats.length === 0 || chordBeats.every(beats => beats <= 1);
+
+      if (plusOneOption) plusOneOption.disabled = allAtMax;
+      if (minusOneOption) minusOneOption.disabled = allAtMin;
+    }
+
     function closeBulkBeatMenu() {
       bulkBeatMenu.hidden = true;
       bulkBeatButton.setAttribute("aria-expanded", "false");
@@ -1230,6 +1248,7 @@
     function toggleBulkBeatMenu() {
       if (isPlaying || currentChords.length === 0) return;
 
+      updateBulkBeatMenuState();
       const willOpen = bulkBeatMenu.hidden;
       bulkBeatMenu.hidden = !willOpen;
       bulkBeatButton.setAttribute("aria-expanded", String(willOpen));
@@ -3131,7 +3150,7 @@
     bulkBeatButton.addEventListener("click", toggleBulkBeatMenu);
     bulkBeatMenu.addEventListener("click", event => {
       const option = event.target.closest(".bulk-beat-option");
-      if (!option) return;
+      if (!option || option.disabled) return;
 
       if (option.dataset.beatSet) {
         applyBulkChordBeats({ set: Number(option.dataset.beatSet) });
