@@ -719,6 +719,22 @@
       pointer-events: none;
     }
 
+    @media (max-width: 560px) {
+      .progression-heading h2 {
+        order: 1;
+      }
+
+      #copyProgressionStatus {
+        order: 2;
+        margin-left: auto;
+      }
+
+      .progression-reset-controls {
+        order: 3;
+        flex-basis: 100%;
+      }
+    }
+
     @media (max-width: 360px) {
       body {
         padding: 12px;
