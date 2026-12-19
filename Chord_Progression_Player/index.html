@@ -217,12 +217,12 @@
 
     .progression-heading {
       display: flex;
-      align-items: flex-start;
+      align-items: center;
       justify-content: flex-start;
       flex-wrap: wrap;
       gap: 8px;
       min-height: 30px;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .progression-heading-copy {
@@ -261,8 +261,13 @@
     .progression-reset-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex: 0 0 auto;
+      visibility: hidden;
+    }
+
+    .progression-reset-controls.available {
+      visibility: visible;
     }
 
     .progression-heading-hint,
@@ -285,7 +290,7 @@
     }
 
     #progressionHint {
-      margin: -6px 0 4px;
+      margin: 0 0 6px;
       color: #888;
       font-size: 12px;
       line-height: 1.3;
@@ -381,6 +386,7 @@
     }
 
     #copyProgressionStatus {
+      margin-left: auto;
       color: #777;
       font-size: 12px;
       line-height: 1.3;
@@ -791,26 +797,26 @@
     <div class="progression-section">
       <div class="progression-heading">
         <h2>コード進行</h2>
-        <div class="progression-heading-copy">
-          <span id="progressionIntro" class="progression-heading-hint">
-            コードを選択すると構成音を表示。
-          </span>
-          <span id="progressionInstruction" class="progression-instruction">
-            停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
-          </span>
+        <div class="progression-reset-controls" id="progressionResetControls">
+          <button type="button" id="resetBeatsButton" disabled
+            title="全てのコードを4拍に戻す">拍数リセット</button>
+          <button type="button" id="resetReorderButton" disabled
+            title="並べ替え前の順番に戻す">並べ替えリセット</button>
         </div>
+        <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
       </div>
 
       <div id="progressionHint">
         <div class="progression-hint-toolbar">
-          <div class="progression-reset-controls">
-            <button type="button" id="resetBeatsButton" disabled
-              title="全てのコードを4拍に戻す">拍数リセット</button>
-            <button type="button" id="resetReorderButton" disabled
-              title="並べ替え前の順番に戻す">並べ替えリセット</button>
+          <div class="progression-heading-copy">
+            <span id="progressionIntro" class="progression-heading-hint">
+              コードを選択すると構成音を表示。
+            </span>
+            <span id="progressionInstruction" class="progression-instruction">
+              停止中は「−／＋」で拍数を変更、ドラッグで並べ替えが可能。
+            </span>
           </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
-            <span id="copyProgressionStatus" role="status" aria-live="polite"></span>
             <div class="progression-copy-icons">
               <button type="button" id="copyProgressionButton"
                 aria-label="コード進行をコピー" title="コード進行をコピー" disabled>
@@ -942,6 +948,9 @@
     const progressionInstruction = document.getElementById("progressionInstruction");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const resetReorderButton = document.getElementById("resetReorderButton");
+    const progressionResetControls = document.getElementById(
+      "progressionResetControls"
+    );
     const progressionCopyControls = document.getElementById(
       "progressionCopyControls"
     );
@@ -1105,6 +1114,10 @@
       const hasDisplayedChords =
         display.querySelectorAll(".chord-item").length > 0;
 
+      progressionResetControls.classList.toggle(
+        "available",
+        hasDisplayedChords
+      );
       progressionCopyControls.classList.toggle(
         "available",
         hasDisplayedChords
