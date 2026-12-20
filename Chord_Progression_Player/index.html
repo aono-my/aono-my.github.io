@@ -2085,6 +2085,15 @@
       return getTimeSignatureInfo().numerator;
     }
 
+    function getBeatDurationSeconds() {
+      const bpm = normalizeBpmInput();
+      return (60 / bpm) * (getQuantizeTicks() / 480);
+    }
+
+    function getChordPreviewDuration(beats = getDefaultBeats()) {
+      return getBeatDurationSeconds() * beats;
+    }
+
     function getQuantizeTicks() {
       return Number(quantizeSelect.value) || 480;
     }
@@ -4073,7 +4082,7 @@
             stopActiveSources();
             playChord(
               currentChords[index],
-              0.9,
+              getChordPreviewDuration(chordBeats[index] || getDefaultBeats()),
               chordInversions[index] || 0,
               chordOctaves[index] || 0
             );
@@ -4106,7 +4115,7 @@
           stopActiveSources();
           playChord(
             currentChords[index],
-            0.85,
+            getChordPreviewDuration(chordBeats[index] || getDefaultBeats()),
             chordInversions[index] || 0,
             nextOctave
           );
@@ -4140,7 +4149,7 @@
           stopActiveSources();
           playChord(
             currentChords[index],
-            0.85,
+            getChordPreviewDuration(chordBeats[index] || getDefaultBeats()),
             nextInversion,
             chordOctaves[index] || 0
           );
@@ -5357,7 +5366,12 @@
       loadInstruments().then(() => {
         if (!isPlaying) {
           stopActiveSources();
-          playChord(entry.chord, 0.9, 0, selectedDiatonicOctave);
+          playChord(
+            entry.chord,
+            getChordPreviewDuration(getDefaultBeats()),
+            0,
+            selectedDiatonicOctave
+          );
         }
       });
     }
