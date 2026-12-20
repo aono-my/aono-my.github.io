@@ -2040,11 +2040,17 @@
       bulkBeatButton.setAttribute("aria-expanded", String(willOpen));
     }
 
+    function getMaxInversion(chord) {
+      return Math.max(3, (chord?.intervals?.length || 4) - 1);
+    }
+
     function updateBulkInversionMenuState() {
       const allAtMax =
-        chordInversions.length === 0 || chordInversions.every(inv => inv >= 3);
+        chordInversions.length === 0 ||
+        chordInversions.every((inv, index) => inv >= getMaxInversion(currentChords[index]));
       const allAtMin =
-        chordInversions.length === 0 || chordInversions.every(inv => inv <= -3);
+        chordInversions.length === 0 ||
+        chordInversions.every((inv, index) => inv <= -getMaxInversion(currentChords[index]));
 
       bulkInversionMenu.querySelectorAll("[data-inv-delta]").forEach(btn => {
         const delta = Number(btn.dataset.invDelta);
@@ -2068,13 +2074,22 @@
       bulkInversionButton.setAttribute("aria-expanded", String(willOpen));
     }
 
+    function syncInputFromChordCards() {
+      currentProgressionTokens = currentChords.map((chord, index) =>
+        getDisplayChordName(chord, chordInversions[index] || 0)
+      );
+      input.value = currentProgressionTokens.join(" ");
+    }
+
     function applyBulkChordInversions({ set = null, delta = 0 }) {
       if (isPlaying || currentChords.length === 0) return;
 
-      chordInversions = chordInversions.map(inv => {
+      chordInversions = chordInversions.map((inv, index) => {
+        const maxInv = getMaxInversion(currentChords[index]);
         const nextInv = set !== null ? set : inv + delta;
-        return Math.max(-3, Math.min(3, nextInv));
+        return Math.max(-maxInv, Math.min(maxInv, nextInv));
       });
+      syncInputFromChordCards();
       beatMemory = createBeatMemory(
         currentChords,
         chordBeats,
@@ -2200,7 +2215,13 @@
       }
 
       chordInversions = currentChords.map(() => 0);
-      beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+      syncInputFromChordCards();
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
       renderChordNames(currentChords);
       renderDetailDisplay();
       updateBeatDots();
@@ -2642,6 +2663,8 @@
       );
       let canonicalName = canonicalRootPart;
 
+      let inferredInversion = 0;
+
       if (slashParts.length === 2) {
         const bassName = slashParts[1].match(/^([A-Ga-g])([#b]?)$/);
 
@@ -2651,15 +2674,34 @@
         bass = normalizeNote(normalizedBassName);
 
         if (bass === null) return null;
-        canonicalName += "/" + normalizedBassName;
+
+        if (bass !== parsedRoot.root) {
+          for (let inv = 1; inv < intervals.length; inv++) {
+            const voiced = getInvertedIntervals(intervals, inv);
+            const lowest = ((parsedRoot.root + voiced[0]) % 12 + 12) % 12;
+            if (lowest === bass) {
+              inferredInversion = inv;
+              break;
+            }
+          }
+        }
+
+        if (inferredInversion === 0) {
+          canonicalName += "/" + normalizedBassName;
+        } else {
+          bass = parsedRoot.root;
+        }
       }
 
       return {
         root: parsedRoot.root,
         bass,
         intervals,
-        spelling: canonicalName.includes("b") ? "flat" : "sharp",
-        name: canonicalName
+        spelling: (canonicalRootPart + (slashParts[1] || "")).includes("b")
+          ? "flat"
+          : "sharp",
+        name: canonicalName,
+        inferredInversion
       };
     }
 
@@ -3627,11 +3669,13 @@
       if (isPlaying) return;
       if (index < 0 || index >= currentChords.length) return;
 
+      const maxInv = getMaxInversion(currentChords[index]);
       const currentInversion = chordInversions[index] || 0;
-      const nextInversion = Math.max(-3, Math.min(3, currentInversion + delta));
+      const nextInversion = Math.max(-maxInv, Math.min(maxInv, currentInversion + delta));
       if (nextInversion === currentInversion) return;
 
       chordInversions[index] = nextInversion;
+      syncInputFromChordCards();
       beatMemory = createBeatMemory(
         currentChords,
         chordBeats,
@@ -3956,13 +4000,14 @@
         beatRow.className = "chord-control-row";
         beatRow.append(decrement, count, increment);
 
+        const maxInv = getMaxInversion(chord);
         const inversion = chordInversions[index] || 0;
         const invDown = document.createElement("button");
         invDown.type = "button";
         invDown.textContent = "∨";
         invDown.title = "転回形を下げる";
         invDown.setAttribute("aria-label", "転回形を下げる");
-        invDown.disabled = isPlaying || inversion <= -3;
+        invDown.disabled = isPlaying || inversion <= -maxInv;
         invDown.addEventListener("click", () => {
           adjustChordInversion(index, -1);
         });
@@ -3978,7 +4023,7 @@
         invUp.textContent = "∧";
         invUp.title = "転回形を上げる";
         invUp.setAttribute("aria-label", "転回形を上げる");
-        invUp.disabled = isPlaying || inversion >= 3;
+        invUp.disabled = isPlaying || inversion >= maxInv;
         invUp.addEventListener("click", () => {
           adjustChordInversion(index, 1);
         });
@@ -4054,10 +4099,14 @@
             ? chords.map((_, index) => beatMemory[index]?.beats || defaultBeats)
             : matchBeatCounts(chords, beatMemory);
         chordInversions = resetBeats
-          ? chords.map(() => 0)
+          ? chords.map(chord => chord.inferredInversion || 0)
           : preserveAllBeats
-            ? chords.map((_, index) => beatMemory[index]?.inversion || 0)
-            : matchChordInversions(chords, beatMemory);
+            ? chords.map((chord, index) =>
+                chord.inferredInversion || beatMemory[index]?.inversion || 0
+              )
+            : chords.map((chord, index) =>
+                chord.inferredInversion || matchChordInversions(chords, beatMemory)[index] || 0
+              );
         chordOctaves = resetBeats
           ? chords.map(() => 0)
           : preserveAllBeats
