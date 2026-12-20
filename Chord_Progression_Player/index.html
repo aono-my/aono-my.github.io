@@ -2668,10 +2668,22 @@
       return getNoteName(parsed.root + semitones, noteSpelling);
     }
 
-    function transposeDirectChordToken(token, semitones) {
-      if (!parseChordName(token)) return token;
+    function normalizeInputToken(token) {
+      return token
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch =>
+          String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
+        )
+        .replace(/♭/g, "b")
+        .replace(/[♯＃]/g, "#")
+        .replace(/／/g, "/")
+        .trim();
+    }
 
-      const parts = token.split("/");
+    function transposeDirectChordToken(token, semitones) {
+      const normalized = normalizeInputToken(token);
+      if (!parseChordName(normalized)) return token;
+
+      const parts = normalized.split("/");
       const root = parseRoot(parts[0]);
       if (!root) return token;
 
@@ -2884,15 +2896,16 @@
     }
 
     function parseToken(token) {
-      const chordName = parseChordName(token);
+      const normalized = normalizeInputToken(token);
+      const chordName = parseChordName(normalized);
 
       if (chordName) return chordName;
 
-      const roman = parseRoman(token);
+      const roman = parseRoman(normalized);
 
       if (roman) return roman;
 
-      const arabic = parseArabicDegree(token);
+      const arabic = parseArabicDegree(normalized);
 
       if (arabic) return arabic;
 
