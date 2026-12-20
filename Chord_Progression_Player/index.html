@@ -628,12 +628,20 @@
 
     .progression-heading {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: flex-start;
       flex-wrap: wrap;
       gap: 6px;
       min-height: 26px;
       margin-bottom: 6px;
+    }
+
+    .progression-title-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      flex: 0 0 auto;
     }
 
     .progression-heading-copy {
@@ -672,7 +680,8 @@
 
     .progression-bulk-controls {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
       gap: 5px;
       flex: 0 0 auto;
       visibility: hidden;
@@ -682,15 +691,16 @@
       visibility: visible;
     }
 
-    .progression-reset-row {
-      margin-bottom: 6px;
+    .progression-control-pair {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
     }
 
     .progression-reset-controls {
       display: flex;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 5px;
       flex: 0 0 auto;
       visibility: hidden;
     }
@@ -1250,8 +1260,12 @@
         grid-template-columns: 1fr;
       }
 
-      .progression-heading h2 {
+      .progression-title-col {
         order: 1;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        flex-basis: 100%;
       }
 
       .progression-bulk-controls {
@@ -1591,64 +1605,69 @@
 
     <div class="progression-section">
       <div class="progression-heading">
-        <h2>コード進行</h2>
-        <div class="progression-bulk-controls" id="progressionBulkControls">
-          <div class="bulk-beat-control" id="bulkBeatControl">
-            <button type="button" id="bulkBeatButton" disabled aria-haspopup="menu" aria-expanded="false"
-              title="全コードの拍数をまとめて変更">拍数一括変更 ▾</button>
-            <div class="bulk-beat-menu" id="bulkBeatMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">全コード 2拍</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="4">全コード 4拍</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="8">全コード 8拍</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="16">全コード 16拍</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="1">+1拍</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">-1拍</button>
-            </div>
-          </div>
-          <div class="bulk-beat-control" id="bulkInversionControl">
-            <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
-              title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
-            <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option bulk-beat-option-rich" role="menuitem" data-inv-auto="true"
-                title="前後のコードと音が近くなるよう自動調整">
-                <span class="bulk-option-title">全コード 自動調整</span>
-                <span class="bulk-option-desc">前後のコードと音が近くなるよう自動調整</span>
-              </button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="3">全コード 転回 +3</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">全コード 転回 +2</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">全コード 転回 +1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">全コード 転回 -1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-2">全コード 転回 -2</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-3">全コード 転回 -3</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
-            </div>
-          </div>
-          <div class="bulk-beat-control" id="bulkOctaveControl">
-            <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
-              title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
-            <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">全コード Oct +2</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">全コード Oct +1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">全コード Oct -1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">全コード Oct -2</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
-            </div>
+        <div class="progression-title-col">
+          <h2>コード進行</h2>
+          <div class="progression-reset-controls" id="progressionResetControls">
+            <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
           </div>
         </div>
-      </div>
-
-      <div class="progression-reset-row">
-        <div class="progression-reset-controls" id="progressionResetControls">
-          <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
-          <button type="button" id="resetInversionsButton" disabled title="全てのコードの転回形を基本形に戻す">転回形リセット</button>
-          <button type="button" id="resetOctavesButton" disabled title="全てのコードのオクターブを標準に戻す">オクターブリセット</button>
-          <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
+        <div class="progression-bulk-controls" id="progressionBulkControls">
+          <div class="progression-control-pair">
+            <div class="bulk-beat-control" id="bulkBeatControl">
+              <button type="button" id="bulkBeatButton" disabled aria-haspopup="menu" aria-expanded="false"
+                title="全コードの拍数をまとめて変更">拍数一括変更 ▾</button>
+              <div class="bulk-beat-menu" id="bulkBeatMenu" role="menu" hidden>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">全コード 2拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="4">全コード 4拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="8">全コード 8拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="16">全コード 16拍</button>
+                <div class="bulk-beat-divider" role="separator"></div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="1">+1拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">-1拍</button>
+              </div>
+            </div>
+            <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
+          </div>
+          <div class="progression-control-pair">
+            <div class="bulk-beat-control" id="bulkInversionControl">
+              <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
+                title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
+              <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
+                <button type="button" class="bulk-beat-option bulk-beat-option-rich" role="menuitem" data-inv-auto="true"
+                  title="前後のコードと音が近くなるよう自動調整">
+                  <span class="bulk-option-title">全コード 自動調整</span>
+                  <span class="bulk-option-desc">前後のコードと音が近くなるよう自動調整</span>
+                </button>
+                <div class="bulk-beat-divider" role="separator"></div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="3">全コード 転回 +3</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">全コード 転回 +2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">全コード 転回 +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">全コード 転回 -1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-2">全コード 転回 -2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-3">全コード 転回 -3</button>
+                <div class="bulk-beat-divider" role="separator"></div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
+              </div>
+            </div>
+            <button type="button" id="resetInversionsButton" disabled title="全てのコードの転回形を基本形に戻す">転回形リセット</button>
+          </div>
+          <div class="progression-control-pair">
+            <div class="bulk-beat-control" id="bulkOctaveControl">
+              <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
+                title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
+              <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">全コード Oct +2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">全コード Oct +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">全コード Oct -1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">全コード Oct -2</button>
+                <div class="bulk-beat-divider" role="separator"></div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
+              </div>
+            </div>
+            <button type="button" id="resetOctavesButton" disabled title="全てのコードのオクターブを標準に戻す">オクターブリセット</button>
+          </div>
         </div>
       </div>
 
