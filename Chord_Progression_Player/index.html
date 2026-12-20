@@ -299,6 +299,31 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      gap: 8px 16px;
+    }
+
+    .play-style-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      margin-left: auto;
+    }
+
+    .play-style-row label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .play-style-row select {
+      width: auto;
+      padding: 5px 8px;
+      font-size: 13px;
+      border-radius: 6px;
+    }
+      align-items: center;
       gap: 10px 18px;
       margin-top: 4px;
     }
@@ -831,6 +856,24 @@
     .bulk-beat-option:disabled {
       color: #bbb;
       cursor: default;
+    }
+
+    .bulk-beat-option-rich {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .bulk-option-title {
+      font-weight: 600;
+      color: #222;
+    }
+
+    .bulk-option-desc {
+      font-size: 10px;
+      font-weight: 400;
+      color: #777;
+      line-height: 1.3;
     }
 
     .bulk-beat-divider {
@@ -1409,6 +1452,17 @@
           <input type="checkbox" id="includeBassCheckbox" checked>
           <label for="includeBassCheckbox">ベース音を含める</label>
         </div>
+        <div class="play-style-row">
+          <label for="playStyleSelect">演奏スタイル</label>
+          <select id="playStyleSelect">
+            <option value="block">通常（コード弾き）</option>
+            <option value="strum">ストラム</option>
+            <option value="arp_up">アルペジオ（上昇）</option>
+            <option value="arp_down">アルペジオ（下降）</option>
+            <option value="arp_updown">アルペジオ（往復・上昇→下降）</option>
+            <option value="arp_downup">アルペジオ（往復・下降→上昇）</option>
+          </select>
+        </div>
       </div>
 
     </div>
@@ -1528,6 +1582,12 @@
             <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
               title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
             <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
+              <button type="button" class="bulk-beat-option bulk-beat-option-rich" role="menuitem" data-inv-auto="true"
+                title="前後のコードと音が近くなるよう自動調整">
+                <span class="bulk-option-title">自動転回形</span>
+                <span class="bulk-option-desc">前後のコードと音が近くなるよう自動調整</span>
+              </button>
+              <div class="bulk-beat-divider" role="separator"></div>
               <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="3">全コード 転回 +3</button>
               <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">全コード 転回 +2</button>
               <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">全コード 転回 +1</button>
@@ -1707,6 +1767,7 @@
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const includeBassCheckbox = document.getElementById("includeBassCheckbox");
+    const playStyleSelect = document.getElementById("playStyleSelect");
     const diatonicButtons = document.getElementById("diatonicButtons");
     const diatonicOptions = document.getElementById("diatonicOptions");
     const diatonicSeventhMenu = document.getElementById("diatonicSeventhMenu");
@@ -2094,6 +2155,136 @@
       input.value = currentProgressionTokens.join(" ");
     }
 
+    function getUpperVoicingMidiNotes(chord, inversion = 0, octave = 0) {
+      const rootMidi = 48 + chord.root + octave * 12;
+      const voicedIntervals = getInvertedIntervals(chord.intervals, inversion);
+      return voicedIntervals.map(interval => rootMidi + interval);
+    }
+
+    function getVoiceLeadingCost(notesA, notesB) {
+      if (notesA.length === 0 || notesB.length === 0) return 0;
+
+      const meanA = notesA.reduce((sum, n) => sum + n, 0) / notesA.length;
+      const meanB = notesB.reduce((sum, n) => sum + n, 0) / notesB.length;
+      const topDiff = Math.abs(notesA[notesA.length - 1] - notesB[notesB.length - 1]);
+      const bottomDiff = Math.abs(notesA[0] - notesB[0]);
+
+      let nearestSum = 0;
+      for (const a of notesA) {
+        let best = Infinity;
+        for (const b of notesB) {
+          best = Math.min(best, Math.abs(a - b));
+        }
+        nearestSum += best;
+      }
+      for (const b of notesB) {
+        let best = Infinity;
+        for (const a of notesA) {
+          best = Math.min(best, Math.abs(a - b));
+        }
+        nearestSum += best;
+      }
+
+      const avgNearest = nearestSum / (notesA.length + notesB.length);
+      return avgNearest * 2 + Math.abs(meanA - meanB) + topDiff * 0.7 + bottomDiff * 0.5;
+    }
+
+    function applyAutoChordInversions() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      const n = currentChords.length;
+      const considerLoop = loopCheckbox.checked && n > 1;
+      const candidatesList = currentChords.map((chord, index) => {
+        const maxInv = getMaxInversion(chord);
+        const octave = chordOctaves[index] || 0;
+        const list = [];
+        for (let inv = -maxInv; inv <= maxInv; inv++) {
+          list.push({
+            inv,
+            notes: getUpperVoicingMidiNotes(chord, inv, octave)
+          });
+        }
+        return list;
+      });
+
+      let bestTotalCost = Infinity;
+      let bestPath = chordInversions.slice();
+      const firstCurrentInv = chordInversions[0] || 0;
+
+      for (let startIdx = 0; startIdx < candidatesList[0].length; startIdx++) {
+        const startCand = candidatesList[0][startIdx];
+        const startPenalty =
+          Math.abs(startCand.inv - firstCurrentInv) * 0.05 +
+          Math.abs(startCand.inv) * 0.02;
+
+        let dpPrev = new Array(candidatesList[0].length).fill(Infinity);
+        dpPrev[startIdx] = startPenalty;
+        const parentTable = [];
+
+        for (let i = 1; i < n; i++) {
+          const curCands = candidatesList[i];
+          const prevCands = candidatesList[i - 1];
+          const dpCur = new Array(curCands.length).fill(Infinity);
+          const parents = new Array(curCands.length).fill(0);
+
+          for (let j = 0; j < curCands.length; j++) {
+            const cur = curCands[j];
+            const invTieBreaker = Math.abs(cur.inv) * 0.02;
+            for (let k = 0; k < prevCands.length; k++) {
+              if (!Number.isFinite(dpPrev[k])) continue;
+              const cost =
+                dpPrev[k] +
+                getVoiceLeadingCost(prevCands[k].notes, cur.notes) +
+                invTieBreaker;
+              if (cost < dpCur[j]) {
+                dpCur[j] = cost;
+                parents[j] = k;
+              }
+            }
+          }
+
+          dpPrev = dpCur;
+          parentTable.push(parents);
+        }
+
+        for (let lastIdx = 0; lastIdx < candidatesList[n - 1].length; lastIdx++) {
+          if (!Number.isFinite(dpPrev[lastIdx])) continue;
+          let totalCost = dpPrev[lastIdx];
+          if (considerLoop) {
+            totalCost += getVoiceLeadingCost(
+              candidatesList[n - 1][lastIdx].notes,
+              startCand.notes
+            );
+          }
+          if (totalCost < bestTotalCost) {
+            bestTotalCost = totalCost;
+            const path = new Array(n);
+            let curIdx = lastIdx;
+            for (let i = n - 1; i >= 1; i--) {
+              path[i] = candidatesList[i][curIdx].inv;
+              curIdx = parentTable[i - 1][curIdx];
+            }
+            path[0] = startCand.inv;
+            bestPath = path;
+          }
+        }
+      }
+
+      chordInversions = bestPath;
+      syncInputFromChordCards();
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
+      updateCopyButtonState();
+      closeBulkInversionMenu();
+    }
+
     function applyBulkChordInversions({ set = null, delta = 0 }) {
       if (isPlaying || currentChords.length === 0) return;
 
@@ -2312,6 +2503,75 @@
       acoustic_guitar_steel: 25
     };
 
+    function buildChordNoteEvents(
+      chord,
+      totalDuration,
+      inversion = 0,
+      octave = 0,
+      style = "block",
+      isMidi = false
+    ) {
+      const notes = [...getChordMidiNotes(chord, inversion, octave)].sort(
+        (a, b) => a - b
+      );
+      if (notes.length === 0) return [];
+
+      const minDur = isMidi ? 1 : 0.03;
+
+      if (style === "strum") {
+        const maxStep = isMidi ? 24 : 0.032;
+        const step = notes.length > 1
+          ? Math.min(maxStep, (totalDuration * 0.35) / (notes.length - 1))
+          : 0;
+        return notes.map((midi, idx) => {
+          const rawOffset = idx * step;
+          const offset = isMidi ? Math.round(rawOffset) : rawOffset;
+          const duration = Math.max(minDur, totalDuration - offset);
+          return { midi, offset, duration };
+        });
+      }
+
+      if (
+        style === "arp_up" ||
+        style === "arp_down" ||
+        style === "arp_updown" ||
+        style === "arp_downup"
+      ) {
+        let sequence = notes;
+        if (style === "arp_down") {
+          sequence = [...notes].reverse();
+        } else if (style === "arp_updown" && notes.length > 1) {
+          sequence = [...notes, ...notes.slice(1, -1).reverse()];
+        } else if (style === "arp_downup") {
+          const desc = [...notes].reverse();
+          sequence = desc.length > 1
+            ? [...desc, ...desc.slice(1, -1).reverse()]
+            : desc;
+        }
+
+        const step = totalDuration / sequence.length;
+        return sequence.map((midi, idx) => {
+          const rawOffset = idx * step;
+          const offset = isMidi ? Math.round(rawOffset) : rawOffset;
+          const nextOffset = isMidi
+            ? Math.round((idx + 1) * step)
+            : (idx + 1) * step;
+          const rawDur = (nextOffset - offset) * 0.95;
+          const duration = Math.max(
+            minDur,
+            isMidi ? Math.round(rawDur) : rawDur
+          );
+          return { midi, offset, duration };
+        });
+      }
+
+      return notes.map(midi => ({
+        midi,
+        offset: 0,
+        duration: totalDuration
+      }));
+    }
+
     function buildMidiFile(
       chords,
       beats,
@@ -2320,7 +2580,8 @@
       quantizeTicks = 480,
       timeSignature = { numerator: 4, denominatorPower: 2 },
       inversions = [],
-      octaves = []
+      octaves = [],
+      playStyle = "block"
     ) {
       const ticksPerBeat = 480;
       const defaultBeats = timeSignature.numerator || 4;
@@ -2332,20 +2593,23 @@
         const chordDuration = (beats[chordIndex] || defaultBeats) * quantizeTicks;
         const chordEndTick = chordStartTick + chordDuration;
 
-        getChordMidiNotes(
+        buildChordNoteEvents(
           chord,
+          chordDuration,
           inversions[chordIndex] || 0,
-          octaves[chordIndex] || 0
-        ).forEach(note => {
+          octaves[chordIndex] || 0,
+          playStyle,
+          true
+        ).forEach(ev => {
           trackEvents.push({
-            tick: chordStartTick,
+            tick: chordStartTick + ev.offset,
             priority: 1,
-            data: [0x90, note, 100]
+            data: [0x90, ev.midi, 100]
           });
           trackEvents.push({
-            tick: chordEndTick,
+            tick: Math.min(chordEndTick, chordStartTick + ev.offset + ev.duration),
             priority: 0,
-            data: [0x80, note, 0]
+            data: [0x80, ev.midi, 0]
           });
         });
 
@@ -2465,7 +2729,8 @@
           quantizeTicks,
           timeSignature,
           chordInversions,
-          chordOctaves
+          chordOctaves,
+          playStyleSelect.value
         );
         const midiBlob = new Blob([midiData], { type: "audio/midi" });
         const downloadUrl = URL.createObjectURL(midiBlob);
@@ -2492,6 +2757,7 @@
       timeSignatureSelect.disabled = editingLocked;
       quantizeSelect.disabled = editingLocked;
       includeBassCheckbox.disabled = editingLocked;
+      playStyleSelect.disabled = editingLocked;
       updateBpmSpinButtons();
       popularButtons.forEach(button => {
         button.disabled = editingLocked;
@@ -4229,12 +4495,12 @@
       return NOTE_NAMES[midi % 12] + octave;
     }
 
-    function playNote(instrument, midi, duration) {
+    function playNote(instrument, midi, duration, delay = 0) {
       if (!instrument) return;
 
       const source = instrument.play(
         midiToName(midi),
-        audioContext.currentTime,
+        audioContext.currentTime + delay,
         { duration }
       );
 
@@ -4249,8 +4515,15 @@
         ? guitar
         : piano;
 
-      getChordMidiNotes(chord, inversion, octave).forEach(midiNote => {
-        playNote(targetInstrument, midiNote, duration);
+      buildChordNoteEvents(
+        chord,
+        duration,
+        inversion,
+        octave,
+        playStyleSelect.value,
+        false
+      ).forEach(ev => {
+        playNote(targetInstrument, ev.midi, ev.duration, ev.offset);
       });
     }
 
@@ -5261,7 +5534,9 @@
       const option = event.target.closest(".bulk-beat-option");
       if (!option || option.disabled) return;
 
-      if (option.dataset.invSet !== undefined) {
+      if (option.dataset.invAuto !== undefined) {
+        applyAutoChordInversions();
+      } else if (option.dataset.invSet !== undefined) {
         applyBulkChordInversions({ set: Number(option.dataset.invSet) });
       } else if (option.dataset.invDelta !== undefined) {
         applyBulkChordInversions({ delta: Number(option.dataset.invDelta) });
