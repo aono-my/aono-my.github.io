@@ -933,6 +933,15 @@
       background: #ececec;
     }
 
+    .bulk-menu-section-label {
+      padding: 3px 10px 2px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #888;
+      white-space: nowrap;
+      user-select: none;
+    }
+
     #progressionDisplay {
       display: flex;
       flex-wrap: wrap;
@@ -1658,11 +1667,13 @@
               <button type="button" id="bulkBeatButton" disabled aria-haspopup="menu" aria-expanded="false"
                 title="全コードの拍数をまとめて変更">拍数一括変更 ▾</button>
               <div class="bulk-beat-menu" id="bulkBeatMenu" role="menu" hidden>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">全コード 2拍</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="4">全コード 4拍</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="8">全コード 8拍</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="16">全コード 16拍</button>
+                <div class="bulk-menu-section-label">同じ拍数に揃える</div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">2拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="4">4拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="8">8拍</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="16">16拍</button>
                 <div class="bulk-beat-divider" role="separator"></div>
+                <div class="bulk-menu-section-label">現在から増減</div>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="1">+1拍</button>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">-1拍</button>
               </div>
@@ -1680,13 +1691,15 @@
                   <span class="bulk-option-desc">前後のコードと音が近くなるよう自動調整</span>
                 </button>
                 <div class="bulk-beat-divider" role="separator"></div>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="3">全コード 転回 +3</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">全コード 転回 +2</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">全コード 転回 +1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">全コード 転回 -1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-2">全コード 転回 -2</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-3">全コード 転回 -3</button>
+                <div class="bulk-menu-section-label">同じ転回形に揃える</div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="3">転回 +3</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">転回 +2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">転回 +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">転回 -1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-2">転回 -2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-3">転回 -3</button>
                 <div class="bulk-beat-divider" role="separator"></div>
+                <div class="bulk-menu-section-label">現在から増減</div>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
               </div>
@@ -1698,11 +1711,13 @@
               <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
                 title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
               <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">全コード Oct +2</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">全コード Oct +1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">全コード Oct -1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">全コード Oct -2</button>
+                <div class="bulk-menu-section-label">同じオクターブに揃える</div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">Oct +2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">Oct +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">Oct -1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">Oct -2</button>
                 <div class="bulk-beat-divider" role="separator"></div>
+                <div class="bulk-menu-section-label">現在から増減</div>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
                 <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
               </div>
@@ -2487,7 +2502,12 @@
         const nextBeats = set !== null ? set : beats + delta;
         return Math.max(1, Math.min(16, nextBeats));
       });
-      beatMemory = createBeatMemory(currentChords, chordBeats);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
       playbackProgress = currentChords.map(() => 0);
 
       renderChordNames(currentChords);
@@ -2504,7 +2524,12 @@
 
       const defaultBeats = getDefaultBeats();
       chordBeats = currentChords.map(() => defaultBeats);
-      beatMemory = createBeatMemory(currentChords, chordBeats);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
       playbackProgress = currentChords.map(() => 0);
       renderChordNames(currentChords);
       renderDetailDisplay();
@@ -4107,7 +4132,12 @@
         1,
         Math.min(16, chordBeats[index] + change)
       );
-      beatMemory = createBeatMemory(currentChords, chordBeats);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
 
       renderChordNames(currentChords);
       updateBeatDots();
