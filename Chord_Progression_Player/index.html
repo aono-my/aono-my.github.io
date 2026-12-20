@@ -3075,6 +3075,21 @@
     }
 
     function selectPopularProgression(id) {
+      if (isPlaying) return;
+
+      if (selectedPopularId === id) {
+        selectedPopularId = null;
+        input.value = "";
+        previewDiatonicChord = null;
+        previewDiatonicOctave = 0;
+
+        clearError();
+        renderProgression({ saveReorderBase: true });
+        updateButtonState();
+        updatePopularButtons();
+        return;
+      }
+
       const generated = generatePopularProgression(id);
 
       if (!generated) return;
