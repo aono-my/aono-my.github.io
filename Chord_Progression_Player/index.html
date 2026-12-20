@@ -968,7 +968,7 @@
         <div>
           <label for="bpmInput">BPM <span class="bpm-range">(20〜360)</span></label>
           <div class="bpm-control">
-            <input id="bpmInput" type="number" min="20" max="360" value="120">
+            <input id="bpmInput" type="number" min="20" max="360" step="any" value="120">
             <div class="bpm-spin-buttons">
               <button type="button" id="bpmUpButton" aria-label="BPMを1上げる" title="BPMを1上げる">
                 <svg viewBox="0 0 8 5" aria-hidden="true"><path d="M4 0L8 5H0Z" /></svg>
@@ -1568,11 +1568,15 @@
       bpmDownButton.disabled = isPlaying || (valid && current <= 20);
     }
 
+    function roundBpmValue(value) {
+      return Number((Math.round(value * 1000) / 1000).toFixed(3));
+    }
+
     function stepBpm(delta) {
       if (isPlaying) return;
 
       const current = normalizeBpmInput();
-      const next = Math.max(20, Math.min(360, current + delta));
+      const next = Math.max(20, Math.min(360, roundBpmValue(current + delta)));
       bpmInput.value = String(next);
       updateBpmSpinButtons();
     }
@@ -1581,7 +1585,7 @@
       const raw = bpmInput.value.trim();
       const parsed = Number(raw);
       const clamped = raw !== "" && Number.isFinite(parsed)
-        ? Math.max(20, Math.min(360, Math.round(parsed)))
+        ? Math.max(20, Math.min(360, roundBpmValue(Math.max(20, Math.min(360, parsed)))))
         : 120;
 
       bpmInput.value = String(clamped);
