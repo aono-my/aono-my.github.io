@@ -180,14 +180,14 @@
 
     .bpm-spin-buttons {
       position: absolute;
-      top: 3px;
-      right: 5px;
-      bottom: 3px;
-      width: 20px;
+      top: 0;
+      right: 9px;
+      bottom: 0;
+      width: 12px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.15s ease;
@@ -205,7 +205,7 @@
 
     .bpm-spin-buttons button {
       flex: 0 0 auto;
-      height: 11px;
+      height: 8px;
       padding: 0;
       border: 0;
       background: transparent;
@@ -217,22 +217,22 @@
     }
 
     .bpm-spin-buttons svg {
-      width: 9px;
-      height: 6px;
+      width: 8px;
+      height: 5px;
       fill: currentColor;
       stroke: currentColor;
-      stroke-width: 1.4;
+      stroke-width: 1.2;
       stroke-linejoin: round;
     }
 
     .bpm-spin-buttons button:hover:not(:disabled) {
       background: transparent;
-      color: #333;
+      color: #444;
     }
 
     .bpm-spin-buttons button:active:not(:disabled) {
       background: transparent;
-      color: #111;
+      color: #222;
     }
 
     .bpm-spin-buttons button:disabled {
