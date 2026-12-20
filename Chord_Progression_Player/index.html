@@ -1803,7 +1803,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.6</div>
+      <div class="version">Ver.1.2.7</div>
     </div>
 
   </div>
@@ -3169,6 +3169,9 @@
         .replace(/♭/g, "b")
         .replace(/[♯＃]/g, "#")
         .replace(/／/g, "/")
+        .replace(/（/g, "(")
+        .replace(/）/g, ")")
+        .replace(/[，、]/g, ",")
         .trim();
     }
 
@@ -3406,10 +3409,38 @@
     }
 
     function getProgressionTokens() {
-      return input.value
-        .trim()
-        .split(/[\s,、]+/)
-        .filter(Boolean);
+      const text = input.value.trim();
+      if (!text) return [];
+
+      const tokens = [];
+      let current = "";
+      let parenDepth = 0;
+
+      for (const ch of text) {
+        if (ch === "(" || ch === "（") {
+          parenDepth++;
+          current += ch;
+        } else if ((ch === ")" || ch === "）") && parenDepth > 0) {
+          parenDepth--;
+          current += ch;
+        } else if (
+          /\s/.test(ch) ||
+          ((ch === "," || ch === "，" || ch === "、") && parenDepth === 0)
+        ) {
+          if (current) {
+            tokens.push(current);
+            current = "";
+          }
+        } else {
+          current += ch;
+        }
+      }
+
+      if (current) {
+        tokens.push(current);
+      }
+
+      return tokens;
     }
 
     function parseProgression() {
