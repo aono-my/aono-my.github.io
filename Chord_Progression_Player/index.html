@@ -159,9 +159,82 @@
 
     .settings input[type="number"] {
       width: 100%;
-      padding: 10px;
+      padding: 10px 28px 10px 10px;
       border: 1px solid #ccc;
       border-radius: 8px;
+      appearance: textfield;
+      -moz-appearance: textfield;
+    }
+
+    .settings input[type="number"]::-webkit-inner-spin-button,
+    .settings input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .bpm-control {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .bpm-spin-buttons {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      bottom: 1px;
+      width: 24px;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #e4e4e4;
+      border-radius: 0 7px 7px 0;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .bpm-control:hover .bpm-spin-buttons,
+    .bpm-control:focus-within .bpm-spin-buttons {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bpm-control:has(#bpmInput:disabled) .bpm-spin-buttons {
+      display: none;
+    }
+
+    .bpm-spin-buttons button {
+      flex: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: #fafafa;
+      color: #555;
+      font-size: 8px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .bpm-spin-buttons button:first-child {
+      border-bottom: 1px solid #e4e4e4;
+    }
+
+    .bpm-spin-buttons button:hover:not(:disabled) {
+      background: #efefef;
+      color: #222;
+    }
+
+    .bpm-spin-buttons button:active:not(:disabled) {
+      background: #e4e4e4;
+    }
+
+    .bpm-spin-buttons button:disabled {
+      background: #f7f7f7;
+      color: #ccc;
+      cursor: default;
     }
 
     .checkbox-row {
@@ -891,7 +964,13 @@
       <div class="settings-bpm-instrument">
         <div>
           <label for="bpmInput">BPM <span class="bpm-range">(20〜360)</span></label>
-          <input id="bpmInput" type="number" min="20" max="360" value="120">
+          <div class="bpm-control">
+            <input id="bpmInput" type="number" min="20" max="360" value="120">
+            <div class="bpm-spin-buttons">
+              <button type="button" id="bpmUpButton" aria-label="BPMを1上げる" title="BPMを1上げる">▲</button>
+              <button type="button" id="bpmDownButton" aria-label="BPMを1下げる" title="BPMを1下げる">▼</button>
+            </div>
+          </div>
         </div>
 
         <div>
@@ -1068,6 +1147,8 @@
     const keySelect = document.getElementById("keySelect");
     const scaleSelect = document.getElementById("scaleSelect");
     const bpmInput = document.getElementById("bpmInput");
+    const bpmUpButton = document.getElementById("bpmUpButton");
+    const bpmDownButton = document.getElementById("bpmDownButton");
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const display = document.getElementById("progressionDisplay");
@@ -1472,6 +1553,23 @@
       return concatByteArrays(headerChunk, trackChunk);
     }
 
+    function updateBpmSpinButtons() {
+      const current = Number(bpmInput.value);
+      const valid = bpmInput.value.trim() !== "" && Number.isFinite(current);
+
+      bpmUpButton.disabled = isPlaying || (valid && current >= 360);
+      bpmDownButton.disabled = isPlaying || (valid && current <= 20);
+    }
+
+    function stepBpm(delta) {
+      if (isPlaying) return;
+
+      const current = normalizeBpmInput();
+      const next = Math.max(20, Math.min(360, current + delta));
+      bpmInput.value = String(next);
+      updateBpmSpinButtons();
+    }
+
     function normalizeBpmInput() {
       const raw = bpmInput.value.trim();
       const parsed = Number(raw);
@@ -1480,6 +1578,7 @@
         : 120;
 
       bpmInput.value = String(clamped);
+      updateBpmSpinButtons();
       return clamped;
     }
 
@@ -1516,6 +1615,7 @@
       keySelect.disabled = editingLocked;
       scaleSelect.disabled = editingLocked;
       bpmInput.disabled = editingLocked;
+      updateBpmSpinButtons();
       popularButtons.forEach(button => {
         button.disabled = editingLocked;
       });
@@ -3202,8 +3302,11 @@
       renderDetailDisplay();
     });
 
+    bpmInput.addEventListener("input", updateBpmSpinButtons);
     bpmInput.addEventListener("change", normalizeBpmInput);
     bpmInput.addEventListener("blur", normalizeBpmInput);
+    bpmUpButton.addEventListener("click", () => stepBpm(1));
+    bpmDownButton.addEventListener("click", () => stepBpm(-1));
 
     copyProgressionButton.addEventListener(
       "click",
