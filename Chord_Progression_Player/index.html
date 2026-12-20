@@ -3265,6 +3265,7 @@
         const decrement = document.createElement("button");
         decrement.type = "button";
         decrement.textContent = "−";
+        decrement.title = "拍数を1拍減らす";
         decrement.setAttribute("aria-label", "拍数を1拍減らす");
         decrement.disabled = isPlaying || beatCount <= 1;
         decrement.addEventListener("click", () => {
@@ -3278,6 +3279,7 @@
         const increment = document.createElement("button");
         increment.type = "button";
         increment.textContent = "+";
+        increment.title = "拍数を1拍増やす";
         increment.setAttribute("aria-label", "拍数を1拍増やす");
         increment.disabled = isPlaying || beatCount >= 16;
         increment.addEventListener("click", () => {
