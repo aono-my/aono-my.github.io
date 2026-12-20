@@ -45,12 +45,46 @@
       font: inherit;
     }
 
+    .input-with-clear {
+      position: relative;
+    }
+
     #progressionInput {
       width: 100%;
-      padding: 12px;
+      padding: 12px 38px 12px 12px;
       border: 1px solid #ccc;
       border-radius: 8px;
       font-size: 16px;
+    }
+
+    .input-clear-button {
+      position: absolute;
+      top: 50%;
+      right: 10px;
+      transform: translateY(-50%);
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #e8e8e8;
+      color: #666;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .input-clear-button[hidden] {
+      display: none;
+    }
+
+    .input-clear-button:hover:not(:disabled) {
+      background: #dcdcdc;
+      color: #333;
     }
 
     .input-description {
@@ -333,6 +367,104 @@
       cursor: default;
     }
 
+    .diatonic-options {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .diatonic-option-group {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .diatonic-option-button {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border: 1px solid #d4d4d4;
+      border-radius: 6px;
+      background: #fafafa;
+      color: #555;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease,
+        color 0.15s ease;
+    }
+
+    .diatonic-option-button:hover:not(:disabled) {
+      background: #f0f0f0;
+      border-color: #bbb;
+      color: #222;
+    }
+
+    .diatonic-option-button.active {
+      background: #e6f8fc;
+      border-color: #80d8e8;
+      color: #16434c;
+    }
+
+    .diatonic-option-button:disabled {
+      background: #f7f7f7;
+      border-color: #e4e4e4;
+      color: #bbb;
+      cursor: default;
+    }
+
+    .diatonic-submenu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 25;
+      min-width: 96px;
+      padding: 4px;
+      border: 1px solid #d4d4d4;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .diatonic-submenu[hidden] {
+      display: none;
+    }
+
+    .diatonic-submenu-item {
+      flex: 0 0 auto;
+      width: 100%;
+      padding: 5px 9px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #333;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .diatonic-submenu-item:hover {
+      background: #f2f2f2;
+    }
+
+    .diatonic-submenu-item.active {
+      background: #e6f8fc;
+      color: #16434c;
+      font-weight: 600;
+    }
+
     body.is-reordering-chord button:disabled,
     body.is-reordering-chord input,
     body.is-reordering-chord select {
@@ -481,10 +613,27 @@
       min-height: 30px;
     }
 
+    .progression-bulk-controls {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex: 0 0 auto;
+      visibility: hidden;
+    }
+
+    .progression-bulk-controls.available {
+      visibility: visible;
+    }
+
+    .progression-reset-row {
+      margin-bottom: 6px;
+    }
+
     .progression-reset-controls {
       display: flex;
       align-items: center;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 5px;
       flex: 0 0 auto;
       visibility: hidden;
     }
@@ -533,15 +682,20 @@
     }
 
     #bulkBeatButton,
+    #bulkInversionButton,
+    #bulkOctaveButton,
+    #bulkInversionButton,
+    #bulkOctaveButton,
     #resetBeatsButton,
     #resetInversionsButton,
+    #resetOctavesButton,
     #resetReorderButton {
       flex: 0 0 auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       height: 26px;
-      padding: 0 5px;
+      padding: 0 7px;
       border: 1px solid #ccc;
       border-radius: 6px;
       background: #fff;
@@ -558,8 +712,13 @@
     }
 
     #bulkBeatButton:hover:not(:disabled),
+    #bulkInversionButton:hover:not(:disabled),
+    #bulkOctaveButton:hover:not(:disabled),
+    #bulkInversionButton:hover:not(:disabled),
+    #bulkOctaveButton:hover:not(:disabled),
     #resetBeatsButton:hover:not(:disabled),
     #resetInversionsButton:hover:not(:disabled),
+    #resetOctavesButton:hover:not(:disabled),
     #resetReorderButton:hover:not(:disabled) {
       background: #f3f3f3;
       border-color: #b5b5b5;
@@ -567,23 +726,38 @@
     }
 
     #bulkBeatButton:active:not(:disabled),
+    #bulkInversionButton:active:not(:disabled),
+    #bulkOctaveButton:active:not(:disabled),
+    #bulkInversionButton:active:not(:disabled),
+    #bulkOctaveButton:active:not(:disabled),
     #resetBeatsButton:active:not(:disabled),
     #resetInversionsButton:active:not(:disabled),
+    #resetOctavesButton:active:not(:disabled),
     #resetReorderButton:active:not(:disabled) {
       background: #eaeaea;
     }
 
     #bulkBeatButton:focus-visible,
+    #bulkInversionButton:focus-visible,
+    #bulkOctaveButton:focus-visible,
+    #bulkInversionButton:focus-visible,
+    #bulkOctaveButton:focus-visible,
     #resetBeatsButton:focus-visible,
     #resetInversionsButton:focus-visible,
+    #resetOctavesButton:focus-visible,
     #resetReorderButton:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
     }
 
     #bulkBeatButton:disabled,
+    #bulkInversionButton:disabled,
+    #bulkOctaveButton:disabled,
+    #bulkInversionButton:disabled,
+    #bulkOctaveButton:disabled,
     #resetBeatsButton:disabled,
     #resetInversionsButton:disabled,
+    #resetOctavesButton:disabled,
     #resetReorderButton:disabled {
       background: #f7f7f7;
       border-color: #e4e4e4;
@@ -785,6 +959,7 @@
     }
 
     .chord-item {
+      position: relative;
       width: 100%;
       padding: 8px 12px;
       border-radius: 6px;
@@ -810,6 +985,25 @@
     .chord-item:focus-visible {
       outline: 2px solid #80d8e8;
       outline-offset: 2px;
+    }
+
+    .chord-item.active .chord-item-octave {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .chord-item-octave {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: #eef9fc;
+      color: #16434c;
+      font-size: 9px;
+      font-weight: 600;
+      line-height: 1.1;
+      pointer-events: none;
     }
 
     .beat-dots {
@@ -877,7 +1071,7 @@
     }
 
     .chord-beat-count {
-      min-width: 30px;
+      min-width: 34px;
       color: #555;
       font-size: 11px;
       text-align: center;
@@ -985,7 +1179,7 @@
         order: 1;
       }
 
-      .progression-reset-controls {
+      .progression-bulk-controls {
         order: 2;
         flex-basis: 100%;
       }
@@ -1013,7 +1207,10 @@
     <h1>コード進行プレイヤー</h1>
 
     <label for="progressionInput">コード進行</label>
-    <input id="progressionInput" type="text" placeholder="C G Am F ／ I V vi IV" autocomplete="off">
+    <div class="input-with-clear">
+      <input id="progressionInput" type="text" placeholder="C G Am F ／ I V vi IV" autocomplete="off">
+      <button type="button" id="clearInputButton" class="input-clear-button" aria-label="入力をクリア" title="入力をクリア" hidden>×</button>
+    </div>
 
     <p class="input-description">
       ※ アルファベット、ローマ数字の両方の入力に対応。
@@ -1218,12 +1415,69 @@
         <span class="diatonic-hint">クリックで試聴・コード進行へドラッグで追加</span>
       </div>
       <div class="diatonic-buttons" id="diatonicButtons"></div>
+      <div class="diatonic-options" id="diatonicOptions">
+        <button type="button" class="diatonic-option-button active" data-option-reset="true">一括解除</button>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="seventh" aria-haspopup="menu" aria-expanded="false">7th ▾</button>
+          <div class="diatonic-submenu" id="diatonicSeventhMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="6">6</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7">7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#9">7#9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9">9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b9">♭9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9#9">#9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="11">11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#11">#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13">13</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b13">♭13</button>
+          </div>
+        </div>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="add" aria-haspopup="menu" aria-expanded="false">Add ▾</button>
+          <div class="diatonic-submenu" id="diatonicAddMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="add9">add9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="add11">add11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="add13">add13</button>
+          </div>
+        </div>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="maj" aria-haspopup="menu" aria-expanded="false">Maj ▾</button>
+          <div class="diatonic-submenu" id="diatonicMajMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7">Maj7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9">Maj9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj11">Maj11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj13">Maj13</button>
+          </div>
+        </div>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="dim" aria-haspopup="menu" aria-expanded="false">Dim ▾</button>
+          <div class="diatonic-submenu" id="diatonicDimMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim">dim</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim7">dim7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="m7b5">half-dim</button>
+          </div>
+        </div>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="sus" aria-haspopup="menu" aria-expanded="false">Sus ▾</button>
+          <div class="diatonic-submenu" id="diatonicSusMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus4">Sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus2">Sus2</button>
+          </div>
+        </div>
+        <button type="button" class="diatonic-option-button" data-chord-suffix="aug">Aug</button>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu" aria-expanded="false">Base ▾</button>
+          <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
+        </div>
+        <button type="button" class="diatonic-option-button" data-option-octave="-1">Oct -1</button>
+        <button type="button" class="diatonic-option-button" data-option-octave="1">Oct +1</button>
+      </div>
     </div>
 
     <div class="progression-section">
       <div class="progression-heading">
         <h2>コード進行</h2>
-        <div class="progression-reset-controls" id="progressionResetControls">
+        <div class="progression-bulk-controls" id="progressionBulkControls">
           <div class="bulk-beat-control" id="bulkBeatControl">
             <button type="button" id="bulkBeatButton" disabled aria-haspopup="menu" aria-expanded="false"
               title="全コードの拍数をまとめて変更">拍数一括変更 ▾</button>
@@ -1237,8 +1491,57 @@
               <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">-1拍</button>
             </div>
           </div>
+          <div class="bulk-beat-control" id="bulkInversionControl">
+            <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
+              title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
+            <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="0">基本形 (0)</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">転回 +1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">転回 +2</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">転回 -1</button>
+              <div class="bulk-beat-divider" role="separator"></div>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
+            </div>
+          </div>
+          <div class="bulk-beat-control" id="bulkOctaveControl">
+            <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
+              title="全コードのオクターブをまとめて変更">オクターブ ▾</button>
+            <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="0">標準 (0)</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">Oct +1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">Oct -1</button>
+              <div class="bulk-beat-divider" role="separator"></div>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progression-reset-row">
+        <div class="progression-reset-controls" id="progressionResetControls">
+          <div class="bulk-beat-control" id="bulkInversionControl">
+            <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
+              title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
+            <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="0">基本形 (0)</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">転回 +1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">転回 +2</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">転回 -1</button>
+              <div class="bulk-beat-divider" role="separator"></div>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progression-reset-row">
+        <div class="progression-reset-controls" id="progressionResetControls">
           <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
           <button type="button" id="resetInversionsButton" disabled title="全てのコードの転回形を基本形に戻す">転回形リセット</button>
+          <button type="button" id="resetOctavesButton" disabled title="全てのコードのオクターブを標準に戻す">オクターブリセット</button>
           <button type="button" id="resetReorderButton" disabled title="並べ替え前の順番に戻す">並べ替えリセット</button>
         </div>
       </div>
@@ -1375,6 +1678,7 @@
     };
 
     const input = document.getElementById("progressionInput");
+    const clearInputButton = document.getElementById("clearInputButton");
     const keySelect = document.getElementById("keySelect");
     const scaleSelect = document.getElementById("scaleSelect");
     const bpmInput = document.getElementById("bpmInput");
@@ -1386,6 +1690,10 @@
     const loopCheckbox = document.getElementById("loopCheckbox");
     const includeBassCheckbox = document.getElementById("includeBassCheckbox");
     const diatonicButtons = document.getElementById("diatonicButtons");
+    const diatonicOptions = document.getElementById("diatonicOptions");
+    const diatonicSeventhMenu = document.getElementById("diatonicSeventhMenu");
+    const diatonicAddMenu = document.getElementById("diatonicAddMenu");
+    const diatonicBassMenu = document.getElementById("diatonicBassMenu");
     const dragDeleteBadge = document.getElementById("dragDeleteBadge");
     const display = document.getElementById("progressionDisplay");
     const copyProgressionButton = document.getElementById(
@@ -1398,12 +1706,20 @@
     const progressionHint = document.getElementById("progressionHint");
     const progressionIntro = document.getElementById("progressionIntro");
     const progressionInstruction = document.getElementById("progressionInstruction");
+    const progressionBulkControls = document.getElementById(
+      "progressionBulkControls"
+    );
     const bulkBeatButton = document.getElementById("bulkBeatButton");
     const bulkBeatMenu = document.getElementById("bulkBeatMenu");
+    const bulkInversionButton = document.getElementById("bulkInversionButton");
+    const bulkInversionMenu = document.getElementById("bulkInversionMenu");
+    const bulkOctaveButton = document.getElementById("bulkOctaveButton");
+    const bulkOctaveMenu = document.getElementById("bulkOctaveMenu");
     const resetBeatsButton = document.getElementById("resetBeatsButton");
     const resetInversionsButton = document.getElementById(
       "resetInversionsButton"
     );
+    const resetOctavesButton = document.getElementById("resetOctavesButton");
     const resetReorderButton = document.getElementById("resetReorderButton");
     const progressionResetControls = document.getElementById(
       "progressionResetControls"
@@ -1512,9 +1828,16 @@
     let suppressChordClickUntil = 0;
     let draggedChordIndex = -1;
     let draggedDiatonicToken = null;
+    let draggedDiatonicOctave = 0;
     let previewDiatonicChord = null;
+    let previewDiatonicOctave = 0;
+    let selectedDiatonicIndex = 0;
+    let selectedDiatonicSuffix = "";
+    let selectedDiatonicBass = "";
+    let selectedDiatonicOctave = 0;
     let chordBeats = [];
     let chordInversions = [];
+    let chordOctaves = [];
     let beatMemory = [];
     let playbackProgress = [];
     let playbackChordIndex = -1;
@@ -1548,12 +1871,18 @@
       return Number(quantizeSelect.value) || 480;
     }
 
-    function createBeatMemory(chords, beats, inversions = chordInversions) {
+    function createBeatMemory(
+      chords,
+      beats,
+      inversions = chordInversions,
+      octaves = chordOctaves
+    ) {
       const defaultBeats = getDefaultBeats();
       return chords.map((chord, index) => ({
         name: chord.name || NOTE_NAMES[chord.root],
         beats: beats[index] || defaultBeats,
-        inversion: inversions[index] || 0
+        inversion: inversions[index] || 0,
+        octave: octaves[index] || 0
       }));
     }
 
@@ -1594,6 +1923,24 @@
       });
     }
 
+    function matchChordOctaves(chords, savedBeats) {
+      const availableOctaves = new Map();
+
+      savedBeats.forEach(entry => {
+        if (!availableOctaves.has(entry.name)) {
+          availableOctaves.set(entry.name, []);
+        }
+
+        availableOctaves.get(entry.name).push(entry.octave || 0);
+      });
+
+      return chords.map(chord => {
+        const name = chord.name || NOTE_NAMES[chord.root];
+        const matches = availableOctaves.get(name);
+        return matches?.length ? matches.shift() : 0;
+      });
+    }
+
     function hasModifiedChordBeats() {
       const defaultBeats = getDefaultBeats();
       return chordBeats.some(beats => beats !== defaultBeats);
@@ -1601,6 +1948,10 @@
 
     function hasModifiedChordInversions() {
       return chordInversions.some(inversion => inversion !== 0);
+    }
+
+    function hasModifiedChordOctaves() {
+      return chordOctaves.some(octave => octave !== 0);
     }
 
     function hasReorderedProgression() {
@@ -1617,6 +1968,10 @@
       const hasDisplayedChords =
         display.querySelectorAll(".chord-item").length > 0;
 
+      progressionBulkControls.classList.toggle(
+        "available",
+        hasDisplayedChords
+      );
       progressionResetControls.classList.toggle(
         "available",
         hasDisplayedChords
@@ -1628,15 +1983,23 @@
       copyProgressionButton.disabled = !hasDisplayedChords;
       exportMidiButton.disabled = !hasDisplayedChords || isPlaying;
       bulkBeatButton.disabled = !hasDisplayedChords || isPlaying;
+      bulkInversionButton.disabled = !hasDisplayedChords || isPlaying;
+      bulkOctaveButton.disabled = !hasDisplayedChords || isPlaying;
       updateBulkBeatMenuState();
+      updateBulkInversionMenuState();
+      updateBulkOctaveMenuState();
       if (bulkBeatButton.disabled) {
         closeBulkBeatMenu();
+        closeBulkInversionMenu();
+        closeBulkOctaveMenu();
       }
       resetBeatsButton.disabled =
         !hasDisplayedChords || isPlaying || !hasModifiedChordBeats();
       resetBeatsButton.title = `全てのコードを${getDefaultBeats()}拍に戻す`;
       resetInversionsButton.disabled =
         !hasDisplayedChords || isPlaying || !hasModifiedChordInversions();
+      resetOctavesButton.disabled =
+        !hasDisplayedChords || isPlaying || !hasModifiedChordOctaves();
       resetReorderButton.disabled =
         !hasDisplayedChords || isPlaying || !hasReorderedProgression();
       progressionHint.classList.toggle("visible", hasDisplayedChords);
@@ -1664,10 +2027,130 @@
     function toggleBulkBeatMenu() {
       if (isPlaying || currentChords.length === 0) return;
 
+      closeBulkInversionMenu();
+      closeBulkOctaveMenu();
       updateBulkBeatMenuState();
       const willOpen = bulkBeatMenu.hidden;
       bulkBeatMenu.hidden = !willOpen;
       bulkBeatButton.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function updateBulkInversionMenuState() {
+      const plusOneOption = bulkInversionMenu.querySelector('[data-inv-delta="1"]');
+      const minusOneOption = bulkInversionMenu.querySelector('[data-inv-delta="-1"]');
+      const allAtMax =
+        chordInversions.length === 0 || chordInversions.every(inv => inv >= 3);
+      const allAtMin =
+        chordInversions.length === 0 || chordInversions.every(inv => inv <= -3);
+
+      if (plusOneOption) plusOneOption.disabled = allAtMax;
+      if (minusOneOption) minusOneOption.disabled = allAtMin;
+    }
+
+    function closeBulkInversionMenu() {
+      bulkInversionMenu.hidden = true;
+      bulkInversionButton.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleBulkInversionMenu() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      closeBulkBeatMenu();
+      closeBulkOctaveMenu();
+      updateBulkInversionMenuState();
+      const willOpen = bulkInversionMenu.hidden;
+      bulkInversionMenu.hidden = !willOpen;
+      bulkInversionButton.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function applyBulkChordInversions({ set = null, delta = 0 }) {
+      if (isPlaying || currentChords.length === 0) return;
+
+      chordInversions = chordInversions.map(inv => {
+        const nextInv = set !== null ? set : inv + delta;
+        return Math.max(-3, Math.min(3, nextInv));
+      });
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
+      updateCopyButtonState();
+      closeBulkInversionMenu();
+    }
+
+    function updateBulkOctaveMenuState() {
+      const plusOneOption = bulkOctaveMenu.querySelector('[data-oct-delta="1"]');
+      const minusOneOption = bulkOctaveMenu.querySelector('[data-oct-delta="-1"]');
+      const allAtMax =
+        chordOctaves.length === 0 || chordOctaves.every(oct => oct >= 2);
+      const allAtMin =
+        chordOctaves.length === 0 || chordOctaves.every(oct => oct <= -2);
+
+      if (plusOneOption) plusOneOption.disabled = allAtMax;
+      if (minusOneOption) minusOneOption.disabled = allAtMin;
+    }
+
+    function closeBulkOctaveMenu() {
+      bulkOctaveMenu.hidden = true;
+      bulkOctaveButton.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleBulkOctaveMenu() {
+      if (isPlaying || currentChords.length === 0) return;
+
+      closeBulkBeatMenu();
+      closeBulkInversionMenu();
+      updateBulkOctaveMenuState();
+      const willOpen = bulkOctaveMenu.hidden;
+      bulkOctaveMenu.hidden = !willOpen;
+      bulkOctaveButton.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    function applyBulkChordOctaves({ set = null, delta = 0 }) {
+      if (isPlaying || currentChords.length === 0) return;
+
+      chordOctaves = chordOctaves.map(oct => {
+        const nextOct = set !== null ? set : oct + delta;
+        return Math.max(-2, Math.min(2, nextOct));
+      });
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
+      updateCopyButtonState();
+      closeBulkOctaveMenu();
+    }
+
+    function resetAllChordOctaves() {
+      if (
+        isPlaying ||
+        currentChords.length === 0 ||
+        !hasModifiedChordOctaves()
+      ) {
+        return;
+      }
+
+      chordOctaves = currentChords.map(() => 0);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+      renderChordNames(currentChords);
+      renderDetailDisplay();
+      updateBeatDots();
+      updateCopyButtonState();
     }
 
     function applyBulkChordBeats({ set = null, delta = 0 }) {
@@ -1742,8 +2225,8 @@
     }
 
     async function copyDisplayedProgression() {
-      const chordNames = [...display.querySelectorAll(".chord-item")]
-        .map(item => item.textContent.trim());
+      const chordNames = currentChords
+        .map(chord => chord.name || NOTE_NAMES[chord.root]);
 
       if (chordNames.length === 0) return;
 
@@ -1796,7 +2279,8 @@
       program = 0,
       quantizeTicks = 480,
       timeSignature = { numerator: 4, denominatorPower: 2 },
-      inversions = []
+      inversions = [],
+      octaves = []
     ) {
       const ticksPerBeat = 480;
       const defaultBeats = timeSignature.numerator || 4;
@@ -1808,7 +2292,11 @@
         const chordDuration = (beats[chordIndex] || defaultBeats) * quantizeTicks;
         const chordEndTick = chordStartTick + chordDuration;
 
-        getChordMidiNotes(chord, inversions[chordIndex] || 0).forEach(note => {
+        getChordMidiNotes(
+          chord,
+          inversions[chordIndex] || 0,
+          octaves[chordIndex] || 0
+        ).forEach(note => {
           trackEvents.push({
             tick: chordStartTick,
             priority: 1,
@@ -1931,7 +2419,8 @@
           program,
           quantizeTicks,
           timeSignature,
-          chordInversions
+          chordInversions,
+          chordOctaves
         );
         const midiBlob = new Blob([midiData], { type: "audio/midi" });
         const downloadUrl = URL.createObjectURL(midiBlob);
@@ -1951,6 +2440,7 @@
       const editingLocked = isPlaying;
 
       input.disabled = editingLocked;
+      clearInputButton.hidden = editingLocked || !hasInput;
       keySelect.disabled = editingLocked;
       scaleSelect.disabled = editingLocked;
       bpmInput.disabled = editingLocked;
@@ -1965,6 +2455,12 @@
         button.disabled = editingLocked;
         button.draggable = !editingLocked;
       });
+      diatonicOptions.querySelectorAll(".diatonic-option-button").forEach(button => {
+        button.disabled = editingLocked;
+      });
+      if (editingLocked) {
+        closeDiatonicSubmenus();
+      }
       playButton.disabled = !hasInput || isPlaying;
       stopButton.disabled = !isPlaying;
     }
@@ -2027,7 +2523,11 @@
       let isMinor = false;
       let isMajorSeventh = false;
 
-      if (/^maj/i.test(suffix)) {
+      if (/^m(?:maj|M)(?=\d)/.test(suffix)) {
+        isMinor = true;
+        isMajorSeventh = true;
+        suffix = suffix.replace(/^m(?:maj|M)/, "");
+      } else if (/^maj/i.test(suffix)) {
         isMajorSeventh = true;
         suffix = suffix.replace(/^maj/i, "");
       } else if (/^M(?=\d)/.test(suffix)) {
@@ -2516,15 +3016,17 @@
       return result.sort((a, b) => a - b);
     }
 
-    function getChordMidiNotes(chord, inversion = 0) {
+    function getChordMidiNotes(chord, inversion = 0, octave = 0) {
       const rootMidi = 48 + chord.root;
       const bassMidi = 36 + chord.bass;
       const voicedIntervals = getInvertedIntervals(chord.intervals, inversion);
       const chordNotes = voicedIntervals.map(interval => rootMidi + interval);
-
-      return includeBassCheckbox.checked
+      const rawNotes = includeBassCheckbox.checked
         ? [bassMidi, ...chordNotes]
         : chordNotes;
+      const octaveShift = octave * 12;
+
+      return rawNotes.map(note => Math.max(0, Math.min(127, note + octaveShift)));
     }
 
     /*
@@ -2690,9 +3192,9 @@
       U-FRET風に、押弦位置を水色、開放弦を○、ミュート弦を×で表示。
     */
 
-    function findGuitarVoicing(chord, inversion = 0) {
+    function findGuitarVoicing(chord, inversion = 0, octave = 0) {
       const tuning = [40, 45, 50, 55, 59, 64];
-      const targetMidiNotes = getChordMidiNotes(chord, inversion);
+      const targetMidiNotes = getChordMidiNotes(chord, inversion, octave);
       const exactMidiSet = new Set(targetMidiNotes);
       const targetAvgMidi = targetMidiNotes.length > 0
         ? targetMidiNotes.reduce((sum, n) => sum + n, 0) / targetMidiNotes.length
@@ -2854,10 +3356,10 @@
       return best || [-1, -1, -1, -1, -1, -1];
     }
 
-    function renderGuitarFretboard(chord = null, inversion = 0) {
+    function renderGuitarFretboard(chord = null, inversion = 0, octave = 0) {
       const tuning = [40, 45, 50, 55, 59, 64];
       const voicing = chord
-        ? findGuitarVoicing(chord, inversion)
+        ? findGuitarVoicing(chord, inversion, octave)
         : Array(6).fill(-1);
       const fretted = voicing.filter(fret => fret > 0);
       const lowestFret = fretted.length ? Math.min(...fretted) : 1;
@@ -2966,7 +3468,10 @@
       const inversion = selectedChordIndex >= 0
         ? chordInversions[selectedChordIndex] || 0
         : 0;
-      const notes = chord ? getChordMidiNotes(chord, inversion) : [];
+      const octave = selectedChordIndex >= 0
+        ? chordOctaves[selectedChordIndex] || 0
+        : previewDiatonicOctave;
+      const notes = chord ? getChordMidiNotes(chord, inversion, octave) : [];
       const spelling = chord?.spelling || "sharp";
 
       if (chord) {
@@ -2976,7 +3481,7 @@
       if (instrumentSelect.value === "acoustic_grand_piano") {
         renderPianoKeyboard(notes, spelling);
       } else {
-        renderGuitarFretboard(chord, inversion);
+        renderGuitarFretboard(chord, inversion, octave);
       }
     }
 
@@ -3007,6 +3512,52 @@
       });
 
       renderDetailDisplay();
+
+      if (!isPlaying) {
+        loadInstruments().then(() => {
+          if (!isPlaying && currentChords[index]) {
+            stopActiveSources();
+            playChord(
+              currentChords[index],
+              0.9,
+              chordInversions[index] || 0,
+              chordOctaves[index] || 0
+            );
+          }
+        });
+      }
+    }
+
+    function adjustChordOctave(index, delta) {
+      if (isPlaying) return;
+      if (index < 0 || index >= currentChords.length) return;
+
+      const currentOctave = chordOctaves[index] || 0;
+      const nextOctave = Math.max(-2, Math.min(2, currentOctave + delta));
+      if (nextOctave === currentOctave) return;
+
+      chordOctaves[index] = nextOctave;
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+
+      renderChordNames(currentChords);
+      updateBeatDots();
+      updateCopyButtonState();
+      loadInstruments().then(() => {
+        if (!isPlaying && currentChords[index]) {
+          stopActiveSources();
+          playChord(
+            currentChords[index],
+            0.85,
+            chordInversions[index] || 0,
+            nextOctave
+          );
+        }
+      });
     }
 
     function adjustChordInversion(index, delta) {
@@ -3018,7 +3569,12 @@
       if (nextInversion === currentInversion) return;
 
       chordInversions[index] = nextInversion;
-      beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
 
       renderChordNames(currentChords);
       updateBeatDots();
@@ -3026,7 +3582,12 @@
       loadInstruments().then(() => {
         if (!isPlaying && currentChords[index]) {
           stopActiveSources();
-          playChord(currentChords[index], 0.85, nextInversion);
+          playChord(
+            currentChords[index],
+            0.85,
+            nextInversion,
+            chordOctaves[index] || 0
+          );
         }
       });
     }
@@ -3090,18 +3651,25 @@
       const [chord] = currentChords.splice(fromIndex, 1);
       const [beats] = chordBeats.splice(fromIndex, 1);
       const [inversion] = chordInversions.splice(fromIndex, 1);
+      const [octave] = chordOctaves.splice(fromIndex, 1);
       if (fromIndex < insertIndex) insertIndex--;
       tokens.splice(insertIndex, 0, token);
       currentChords.splice(insertIndex, 0, chord);
       chordBeats.splice(insertIndex, 0, beats);
       chordInversions.splice(insertIndex, 0, inversion ?? 0);
+      chordOctaves.splice(insertIndex, 0, octave ?? 0);
 
       currentProgressionTokens = tokens;
       input.value = tokens.join(" ");
       selectedPopularId = null;
       selectedChordIndex = insertIndex;
       playbackProgress = currentChords.map(() => 0);
-      beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
       renderChordNames(currentChords);
       updatePopularButtons();
       updateCopyButtonState();
@@ -3249,6 +3817,13 @@
         const item = document.createElement("div");
         item.className = "chord-item";
         item.textContent = chord.name || NOTE_NAMES[chord.root];
+        const octave = chordOctaves[index] || 0;
+        if (octave !== 0) {
+          const octBadge = document.createElement("span");
+          octBadge.className = "chord-item-octave";
+          octBadge.textContent = `${octave > 0 ? "+" : ""}${octave}oct`;
+          item.appendChild(octBadge);
+        }
         item.tabIndex = 0;
         item.setAttribute("role", "button");
         item.setAttribute(
@@ -3345,7 +3920,37 @@
         invRow.className = "chord-control-row";
         invRow.append(invDown, invLabel, invUp);
 
-        controls.append(beatRow, invRow);
+        const octDown = document.createElement("button");
+        octDown.type = "button";
+        octDown.textContent = "−";
+        octDown.title = "オクターブを1下げる";
+        octDown.setAttribute("aria-label", "オクターブを1下げる");
+        octDown.disabled = isPlaying || octave <= -2;
+        octDown.addEventListener("click", () => {
+          adjustChordOctave(index, -1);
+        });
+
+        const octLabel = document.createElement("span");
+        octLabel.className = "chord-beat-count";
+        octLabel.textContent = octave === 0
+          ? "Oct 0"
+          : `Oct ${octave > 0 ? "+" : ""}${octave}`;
+
+        const octUp = document.createElement("button");
+        octUp.type = "button";
+        octUp.textContent = "+";
+        octUp.title = "オクターブを1上げる";
+        octUp.setAttribute("aria-label", "オクターブを1上げる");
+        octUp.disabled = isPlaying || octave >= 2;
+        octUp.addEventListener("click", () => {
+          adjustChordOctave(index, 1);
+        });
+
+        const octRow = document.createElement("div");
+        octRow.className = "chord-control-row";
+        octRow.append(octDown, octLabel, octUp);
+
+        controls.append(beatRow, invRow, octRow);
         card.appendChild(controls);
         display.appendChild(card);
       });
@@ -3386,7 +3991,17 @@
           : preserveAllBeats
             ? chords.map((_, index) => beatMemory[index]?.inversion || 0)
             : matchChordInversions(chords, beatMemory);
-        beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+        chordOctaves = resetBeats
+          ? chords.map(() => 0)
+          : preserveAllBeats
+            ? chords.map((_, index) => beatMemory[index]?.octave || 0)
+            : matchChordOctaves(chords, beatMemory);
+        beatMemory = createBeatMemory(
+          currentChords,
+          chordBeats,
+          chordInversions,
+          chordOctaves
+        );
         playbackProgress = chords.map(() => 0);
 
         if (selectedChordIndex >= chords.length) {
@@ -3404,6 +4019,7 @@
         currentProgressionTokens = [];
         chordBeats = [];
         chordInversions = [];
+        chordOctaves = [];
         playbackProgress = [];
 
         showError(
@@ -3483,13 +4099,13 @@
       }
     }
 
-    function playChord(chord, duration, inversion = 0) {
+    function playChord(chord, duration, inversion = 0, octave = 0) {
       const selected = instrumentSelect.value;
       const targetInstrument = selected === "acoustic_guitar_steel"
         ? guitar
         : piano;
 
-      getChordMidiNotes(chord, inversion).forEach(midiNote => {
+      getChordMidiNotes(chord, inversion, octave).forEach(midiNote => {
         playNote(targetInstrument, midiNote, duration);
       });
     }
@@ -3567,6 +4183,9 @@
       const playbackInversions = playbackChords.map((_, index) =>
         chordInversions[index] || 0
       );
+      const playbackOctaves = playbackChords.map((_, index) =>
+        chordOctaves[index] || 0
+      );
 
       isPlaying = true;
       updateCopyButtonState();
@@ -3610,7 +4229,8 @@
             playChord(
               playbackChords[i],
               beatDuration * 16,
-              playbackInversions[i]
+              playbackInversions[i],
+              playbackOctaves[i]
             );
 
             for (let beat = 0; beat < playbackBeats[i]; beat++) {
@@ -3663,33 +4283,12 @@
 
         playButton.textContent = "再生";
         updateButtonState();
-        display.querySelectorAll(".chord-beat-controls button")
-          .forEach(button => {
-            const cardIndex = [...display.querySelectorAll(".chord-card")]
-              .indexOf(button.closest(".chord-card"));
-            const beatCount = chordBeats[cardIndex] || 4;
-            const isDecrement = button.textContent.trim() === "−";
-            button.disabled = isDecrement
-              ? beatCount <= 1
-              : beatCount >= 16;
-          });
 
         selectedChordIndex = -1;
-        display.querySelectorAll(".chord-card").forEach(card => {
-          card.draggable = true;
-          card.classList.remove("reorder-disabled");
-          card.classList.remove("selected");
-          card.querySelector(".chord-item").classList.remove(
-            "active",
-            "playing"
-          );
-          card.querySelector(".chord-beat-controls").hidden = true;
-        });
-
-        renderDetailDisplay();
         playbackProgress = playbackChords.map(() => 0);
         playbackChordIndex = -1;
         playbackBeatIndex = -1;
+        renderChordNames(currentChords);
         updateBeatDots();
       }
     }
@@ -3705,28 +4304,31 @@
       return scale.map((degree, index) => {
         const chordRoot = (root + degree) % 12;
         const rootName = getNoteName(chordRoot, spelling);
-        let suffix = "";
+        let baseQuality = "";
 
         if (len >= 5) {
           const third = (scale[(index + 2) % len] - degree + 12) % 12;
           const fifth = (scale[(index + 4) % len] - degree + 12) % 12;
-          if (third === 3 && fifth === 7) suffix = "m";
-          else if (third === 3 && fifth === 6) suffix = "dim";
-          else if (third === 4 && fifth === 8) suffix = "aug";
-          else if (third === 3) suffix = "m";
+          if (third === 3 && fifth === 7) baseQuality = "m";
+          else if (third === 3 && fifth === 6) baseQuality = "dim";
+          else if (third === 4 && fifth === 8) baseQuality = "aug";
+          else if (third === 3) baseQuality = "m";
         }
 
-        const name = rootName + suffix;
-        const intervals = suffix === "m"
+        const name = rootName + baseQuality;
+        const intervals = baseQuality === "m"
           ? [0, 3, 7]
-          : suffix === "dim"
+          : baseQuality === "dim"
             ? [0, 3, 6]
-            : suffix === "aug"
+            : baseQuality === "aug"
               ? [0, 4, 8]
               : [0, 4, 7];
 
         return {
           name,
+          rootName,
+          baseQuality,
+          spelling,
           chord: {
             name,
             root: chordRoot,
@@ -3735,6 +4337,163 @@
             spelling
           }
         };
+      });
+    }
+
+    function buildModifiedDiatonicEntry(baseEntry) {
+      const suffix = selectedDiatonicSuffix;
+      const bassNote = selectedDiatonicBass;
+      let token = baseEntry.name;
+
+      if (suffix) {
+        if (
+          suffix === "sus4" ||
+          suffix === "sus2" ||
+          suffix === "dim" ||
+          suffix === "dim7" ||
+          suffix === "m7b5" ||
+          suffix === "aug"
+        ) {
+          token = baseEntry.rootName + suffix;
+        } else if (/^maj/i.test(suffix)) {
+          token = baseEntry.baseQuality === "m"
+            ? baseEntry.rootName + "m" + suffix.replace(/^maj/i, "Maj")
+            : baseEntry.rootName + suffix;
+        } else if (baseEntry.baseQuality === "m") {
+          token = baseEntry.rootName + "m" + suffix;
+        } else if (baseEntry.baseQuality === "dim" && suffix === "7") {
+          token = baseEntry.rootName + "m7b5";
+        } else {
+          token = baseEntry.rootName + suffix;
+        }
+      }
+
+      if (bassNote) {
+        token += "/" + bassNote;
+      }
+
+      const parsed = parseChordName(token);
+      return {
+        name: token,
+        chord: parsed || baseEntry.chord
+      };
+    }
+
+    function closeDiatonicSubmenus() {
+      diatonicOptions.querySelectorAll(".diatonic-submenu").forEach(menu => {
+        menu.hidden = true;
+      });
+      diatonicOptions.querySelectorAll("[data-option-menu]").forEach(btn => {
+        btn.setAttribute("aria-expanded", "false");
+      });
+    }
+
+    function renderDiatonicBassMenu() {
+      const keyNote = keySelect.value;
+      const spelling = keyNote.includes("b") || keyNote === "F" ? "flat" : "sharp";
+      diatonicBassMenu.innerHTML = "";
+
+      const clearBtn = document.createElement("button");
+      clearBtn.type = "button";
+      clearBtn.className = "diatonic-submenu-item";
+      clearBtn.setAttribute("role", "menuitem");
+      clearBtn.dataset.bassNote = "";
+      clearBtn.textContent = "ベース解除";
+      diatonicBassMenu.appendChild(clearBtn);
+
+      for (let note = 0; note < 12; note++) {
+        const noteName = getNoteName(note, spelling);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "diatonic-submenu-item";
+        btn.setAttribute("role", "menuitem");
+        btn.dataset.bassNote = noteName;
+        btn.textContent = `/${noteName}`;
+        diatonicBassMenu.appendChild(btn);
+      }
+    }
+
+    function updateDiatonicOptionStates() {
+      const seventhBtn = diatonicOptions.querySelector('[data-option-menu="seventh"]');
+      const addBtn = diatonicOptions.querySelector('[data-option-menu="add"]');
+      const majBtn = diatonicOptions.querySelector('[data-option-menu="maj"]');
+      const dimBtn = diatonicOptions.querySelector('[data-option-menu="dim"]');
+      const susBtn = diatonicOptions.querySelector('[data-option-menu="sus"]');
+      const bassBtn = diatonicOptions.querySelector('[data-option-menu="bass"]');
+      const resetBtn = diatonicOptions.querySelector('[data-option-reset="true"]');
+
+      const seventhSuffixes = new Set(["6", "7", "7#9", "9", "7b9", "9#9", "11", "7#11", "13", "7b13"]);
+      const addSuffixes = new Set(["add9", "add11", "add13"]);
+      const majSuffixes = new Set(["maj7", "maj9", "maj11", "maj13"]);
+      const dimSuffixes = new Set(["dim", "dim7", "m7b5"]);
+      const susSuffixes = new Set(["sus4", "sus2"]);
+
+      if (resetBtn) {
+        resetBtn.classList.toggle(
+          "active",
+          selectedDiatonicSuffix === "" &&
+          selectedDiatonicBass === "" &&
+          selectedDiatonicOctave === 0
+        );
+      }
+
+      if (seventhBtn) {
+        const isSeventh = seventhSuffixes.has(selectedDiatonicSuffix);
+        seventhBtn.classList.toggle("active", isSeventh);
+        seventhBtn.textContent = isSeventh ? `${selectedDiatonicSuffix} ▾` : "7th ▾";
+      }
+
+      if (addBtn) {
+        const isAdd = addSuffixes.has(selectedDiatonicSuffix);
+        addBtn.classList.toggle("active", isAdd);
+        addBtn.textContent = isAdd ? `${selectedDiatonicSuffix} ▾` : "Add ▾";
+      }
+
+      if (majBtn) {
+        const isMaj = majSuffixes.has(selectedDiatonicSuffix);
+        majBtn.classList.toggle("active", isMaj);
+        majBtn.textContent = isMaj
+          ? `${selectedDiatonicSuffix.replace(/^maj/, "Maj")} ▾`
+          : "Maj ▾";
+      }
+
+      if (dimBtn) {
+        const isDim = dimSuffixes.has(selectedDiatonicSuffix);
+        dimBtn.classList.toggle("active", isDim);
+        dimBtn.textContent = isDim
+          ? `${selectedDiatonicSuffix === "m7b5" ? "half-dim" : selectedDiatonicSuffix} ▾`
+          : "Dim ▾";
+      }
+
+      if (susBtn) {
+        const isSus = susSuffixes.has(selectedDiatonicSuffix);
+        susBtn.classList.toggle("active", isSus);
+        susBtn.textContent = isSus
+          ? `${selectedDiatonicSuffix.replace(/^sus/, "Sus")} ▾`
+          : "Sus ▾";
+      }
+
+      if (bassBtn) {
+        const hasBass = selectedDiatonicBass !== "";
+        bassBtn.classList.toggle("active", hasBass);
+        bassBtn.textContent = hasBass ? `/${selectedDiatonicBass} ▾` : "Base ▾";
+      }
+
+      diatonicOptions.querySelectorAll("[data-chord-suffix]").forEach(btn => {
+        if (btn.classList.contains("diatonic-option-button")) {
+          btn.classList.toggle("active", btn.dataset.chordSuffix === selectedDiatonicSuffix);
+        } else {
+          btn.classList.toggle("active", btn.dataset.chordSuffix === selectedDiatonicSuffix);
+        }
+      });
+
+      diatonicBassMenu.querySelectorAll("[data-bass-note]").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.bassNote === selectedDiatonicBass);
+      });
+
+      diatonicOptions.querySelectorAll("[data-option-octave]").forEach(btn => {
+        const oct = Number(btn.dataset.optionOctave);
+        btn.classList.toggle("active", selectedDiatonicOctave === oct);
       });
     }
 
@@ -3766,18 +4525,27 @@
       const tokens = [...currentProgressionTokens];
       const beats = [...chordBeats];
       const inversions = [...chordInversions];
+      const octaves = [...chordOctaves];
       tokens.splice(index, 1);
       beats.splice(index, 1);
       inversions.splice(index, 1);
+      octaves.splice(index, 1);
 
       selectedPopularId = null;
       previewDiatonicChord = null;
+      previewDiatonicOctave = 0;
       input.value = tokens.join(" ");
       renderProgression({ saveReorderBase: true });
       if (currentChords.length > 0) {
         chordBeats = beats;
         chordInversions = inversions;
-        beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+        chordOctaves = octaves;
+        beatMemory = createBeatMemory(
+          currentChords,
+          chordBeats,
+          chordInversions,
+          chordOctaves
+        );
         selectedChordIndex = -1;
         renderChordNames(currentChords);
         updateBeatDots();
@@ -3786,12 +4554,13 @@
       updateCopyButtonState();
     }
 
-    function insertDiatonicChord(token, insertIndex = null) {
+    function insertDiatonicChord(token, insertIndex = null, octave = 0) {
       if (isPlaying || !token) return;
 
       const tokens = [...currentProgressionTokens];
       const beats = [...chordBeats];
       const inversions = [...chordInversions];
+      const octaves = [...chordOctaves];
       const targetIndex = insertIndex === null
         ? tokens.length
         : Math.max(0, Math.min(tokens.length, insertIndex));
@@ -3800,14 +4569,22 @@
       tokens.splice(targetIndex, 0, token);
       beats.splice(targetIndex, 0, defaultBeats);
       inversions.splice(targetIndex, 0, 0);
+      octaves.splice(targetIndex, 0, octave);
 
       selectedPopularId = null;
       previewDiatonicChord = null;
+      previewDiatonicOctave = 0;
       input.value = tokens.join(" ");
       renderProgression({ saveReorderBase: true });
       chordBeats = beats;
       chordInversions = inversions;
-      beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+      chordOctaves = octaves;
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
       selectedChordIndex = Math.min(targetIndex, currentChords.length - 1);
       renderChordNames(currentChords);
       updateBeatDots();
@@ -3815,10 +4592,12 @@
       updateCopyButtonState();
     }
 
-    function previewDiatonicEntry(entry, button) {
+    function previewDiatonicEntry(entry, button, index = 0) {
       if (isPlaying) return;
 
+      selectedDiatonicIndex = index;
       previewDiatonicChord = entry.chord;
+      previewDiatonicOctave = selectedDiatonicOctave;
       selectedChordIndex = -1;
       display.querySelectorAll(".chord-card").forEach(card => {
         card.classList.remove("selected");
@@ -3833,25 +4612,47 @@
       loadInstruments().then(() => {
         if (!isPlaying) {
           stopActiveSources();
-          playChord(entry.chord, 0.9, 0);
+          playChord(entry.chord, 0.9, 0, selectedDiatonicOctave);
         }
       });
     }
 
-    function renderDiatonicButtons() {
+    function renderDiatonicButtons({ triggerPreview = false } = {}) {
       diatonicButtons.innerHTML = "";
+      renderDiatonicBassMenu();
+      updateDiatonicOptionStates();
 
-      buildDiatonicChordEntries().forEach(entry => {
+      const baseEntries = buildDiatonicChordEntries();
+      if (selectedDiatonicIndex >= baseEntries.length) {
+        selectedDiatonicIndex = 0;
+      }
+
+      baseEntries.forEach((baseEntry, index) => {
+        const isSelected = index === selectedDiatonicIndex;
+        const activeEntry = isSelected
+          ? buildModifiedDiatonicEntry(baseEntry)
+          : baseEntry;
+        const activeOctave = isSelected ? selectedDiatonicOctave : 0;
+
         const button = document.createElement("button");
         button.type = "button";
         button.className = "diatonic-button";
-        button.textContent = entry.name;
+        button.textContent = activeEntry.name;
+        if (isSelected && previewDiatonicChord) {
+          button.classList.add("previewing");
+        }
         button.draggable = !isPlaying;
         button.disabled = isPlaying;
         button.title = "クリックで試聴・コード進行へドラッグで追加";
 
         button.addEventListener("click", () => {
-          previewDiatonicEntry(entry, button);
+          const previousIndex = selectedDiatonicIndex;
+          selectedDiatonicIndex = index;
+          if (previousIndex !== index) {
+            renderDiatonicButtons({ triggerPreview: true });
+            return;
+          }
+          previewDiatonicEntry(activeEntry, button, index);
         });
 
         button.addEventListener("dragstart", event => {
@@ -3859,14 +4660,16 @@
             event.preventDefault();
             return;
           }
-          draggedDiatonicToken = entry.name;
+          draggedDiatonicToken = activeEntry.name;
+          draggedDiatonicOctave = activeOctave;
           display.classList.add("drop-ready");
           event.dataTransfer.effectAllowed = "copy";
-          event.dataTransfer.setData("text/plain", entry.name);
+          event.dataTransfer.setData("text/plain", activeEntry.name);
         });
 
         button.addEventListener("dragend", () => {
           draggedDiatonicToken = null;
+          draggedDiatonicOctave = 0;
           display.classList.remove("drop-ready", "drag-target");
           display.querySelectorAll(".chord-card").forEach(element => {
             element.classList.remove("drop-before", "drop-after");
@@ -3877,7 +4680,8 @@
           if (isPlaying) return;
           const touch = event.changedTouches[0];
           const state = {
-            token: entry.name,
+            token: activeEntry.name,
+            octave: activeOctave,
             startX: touch.clientX,
             startY: touch.clientY,
             active: false,
@@ -3893,7 +4697,7 @@
 
         button.addEventListener("touchmove", event => {
           const state = touchReorderState;
-          if (!state || state.token !== entry.name) return;
+          if (!state || state.token !== activeEntry.name) return;
           const touch = event.changedTouches[0];
           if (!state.active && Math.hypot(touch.clientX - state.startX, touch.clientY - state.startY) > 10) {
             clearTimeout(state.timer);
@@ -3915,7 +4719,7 @@
 
         button.addEventListener("touchend", event => {
           const state = touchReorderState;
-          if (!state || state.token !== entry.name) return;
+          if (!state || state.token !== activeEntry.name) return;
           clearTimeout(state.timer);
           touchReorderState = null;
           display.classList.remove("drop-ready", "drag-target");
@@ -3930,7 +4734,7 @@
             const insertIndex = position
               ? position.index + (position.after ? 1 : 0)
               : currentChords.length;
-            insertDiatonicChord(entry.name, insertIndex);
+            insertDiatonicChord(activeEntry.name, insertIndex, activeOctave);
           }
           display.querySelectorAll(".chord-card").forEach(element => {
             element.classList.remove("drop-before", "drop-after");
@@ -3939,6 +4743,15 @@
 
         diatonicButtons.appendChild(button);
       });
+
+      if (triggerPreview) {
+        const selectedBtn = diatonicButtons.querySelectorAll(".diatonic-button")[selectedDiatonicIndex];
+        const baseEntry = baseEntries[selectedDiatonicIndex];
+        if (baseEntry && selectedBtn) {
+          const activeEntry = buildModifiedDiatonicEntry(baseEntry);
+          previewDiatonicEntry(activeEntry, selectedBtn, selectedDiatonicIndex);
+        }
+      }
     }
 
     display.addEventListener("dragover", event => {
@@ -4006,9 +4819,11 @@
           ? position.index + (position.after ? 1 : 0)
           : currentChords.length;
         const token = draggedDiatonicToken;
+        const octave = draggedDiatonicOctave;
         draggedDiatonicToken = null;
+        draggedDiatonicOctave = 0;
         display.classList.remove("drop-ready", "drag-target");
-        insertDiatonicChord(token, insertIndex);
+        insertDiatonicChord(token, insertIndex, octave);
       }
     });
 
@@ -4085,6 +4900,52 @@
 
     includeBassCheckbox.addEventListener("change", () => {
       renderDetailDisplay();
+
+      if (!isPlaying) {
+        loadInstruments().then(() => {
+          if (!isPlaying && currentChords[index]) {
+            stopActiveSources();
+            playChord(
+              currentChords[index],
+              0.9,
+              chordInversions[index] || 0,
+              chordOctaves[index] || 0
+            );
+          }
+        });
+      }
+    }
+
+    function adjustChordOctave(index, delta) {
+      if (isPlaying) return;
+      if (index < 0 || index >= currentChords.length) return;
+
+      const currentOctave = chordOctaves[index] || 0;
+      const nextOctave = Math.max(-2, Math.min(2, currentOctave + delta));
+      if (nextOctave === currentOctave) return;
+
+      chordOctaves[index] = nextOctave;
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+
+      renderChordNames(currentChords);
+      updateBeatDots();
+      updateCopyButtonState();
+      loadInstruments().then(() => {
+        if (!isPlaying && currentChords[index]) {
+          stopActiveSources();
+          playChord(
+            currentChords[index],
+            0.85,
+            chordInversions[index] || 0,
+            nextOctave
+          );
+        }
+      });
     });
 
     /*
@@ -4093,6 +4954,52 @@
 
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
+
+      if (!isPlaying) {
+        loadInstruments().then(() => {
+          if (!isPlaying && currentChords[index]) {
+            stopActiveSources();
+            playChord(
+              currentChords[index],
+              0.9,
+              chordInversions[index] || 0,
+              chordOctaves[index] || 0
+            );
+          }
+        });
+      }
+    }
+
+    function adjustChordOctave(index, delta) {
+      if (isPlaying) return;
+      if (index < 0 || index >= currentChords.length) return;
+
+      const currentOctave = chordOctaves[index] || 0;
+      const nextOctave = Math.max(-2, Math.min(2, currentOctave + delta));
+      if (nextOctave === currentOctave) return;
+
+      chordOctaves[index] = nextOctave;
+      beatMemory = createBeatMemory(
+        currentChords,
+        chordBeats,
+        chordInversions,
+        chordOctaves
+      );
+
+      renderChordNames(currentChords);
+      updateBeatDots();
+      updateCopyButtonState();
+      loadInstruments().then(() => {
+        if (!isPlaying && currentChords[index]) {
+          stopActiveSources();
+          playChord(
+            currentChords[index],
+            0.85,
+            chordInversions[index] || 0,
+            nextOctave
+          );
+        }
+      });
     });
 
     timeSignatureSelect.addEventListener("change", () => {
@@ -4111,6 +5018,73 @@
       copyDisplayedProgression
     );
     exportMidiButton.addEventListener("click", downloadMidiFile);
+    clearInputButton.addEventListener("click", () => {
+      if (isPlaying) return;
+
+      input.value = "";
+      selectedPopularId = null;
+      previewDiatonicChord = null;
+      previewDiatonicOctave = 0;
+      renderProgression({ saveReorderBase: true });
+      updateButtonState();
+      input.focus();
+    });
+
+    diatonicOptions.addEventListener("click", event => {
+      if (isPlaying) return;
+
+      const menuToggle = event.target.closest("[data-option-menu]");
+      if (menuToggle) {
+        const targetMenu = menuToggle
+          .closest(".diatonic-option-group")
+          ?.querySelector(".diatonic-submenu");
+        if (!targetMenu) return;
+
+        const willOpen = targetMenu.hidden;
+        closeDiatonicSubmenus();
+        if (willOpen) {
+          targetMenu.hidden = false;
+          menuToggle.setAttribute("aria-expanded", "true");
+        }
+        return;
+      }
+
+      const resetOption = event.target.closest("[data-option-reset]");
+      if (resetOption) {
+        selectedDiatonicSuffix = "";
+        selectedDiatonicBass = "";
+        selectedDiatonicOctave = 0;
+        closeDiatonicSubmenus();
+        renderDiatonicButtons({ triggerPreview: true });
+        return;
+      }
+
+      const suffixBtn = event.target.closest("[data-chord-suffix]");
+      if (suffixBtn) {
+        const nextSuffix = suffixBtn.dataset.chordSuffix;
+        selectedDiatonicSuffix = selectedDiatonicSuffix === nextSuffix ? "" : nextSuffix;
+        closeDiatonicSubmenus();
+        renderDiatonicButtons({ triggerPreview: true });
+        return;
+      }
+
+      const bassBtn = event.target.closest("[data-bass-note]");
+      if (bassBtn) {
+        selectedDiatonicBass = bassBtn.dataset.bassNote;
+        closeDiatonicSubmenus();
+        renderDiatonicButtons({ triggerPreview: true });
+        return;
+      }
+
+      const octBtn = event.target.closest("[data-option-octave]");
+      if (octBtn) {
+        const nextOct = Number(octBtn.dataset.optionOctave);
+        selectedDiatonicOctave = selectedDiatonicOctave === nextOct ? 0 : nextOct;
+        closeDiatonicSubmenus();
+        renderDiatonicButtons({ triggerPreview: true });
+      }
+    });
+
     bulkBeatButton.addEventListener("click", toggleBulkBeatMenu);
     bulkBeatMenu.addEventListener("click", event => {
       const option = event.target.closest(".bulk-beat-option");
@@ -4122,13 +5096,45 @@
         applyBulkChordBeats({ delta: Number(option.dataset.beatDelta) });
       }
     });
+    bulkInversionButton.addEventListener("click", toggleBulkInversionMenu);
+    bulkInversionMenu.addEventListener("click", event => {
+      const option = event.target.closest(".bulk-beat-option");
+      if (!option || option.disabled) return;
+
+      if (option.dataset.invSet !== undefined) {
+        applyBulkChordInversions({ set: Number(option.dataset.invSet) });
+      } else if (option.dataset.invDelta !== undefined) {
+        applyBulkChordInversions({ delta: Number(option.dataset.invDelta) });
+      }
+    });
+    bulkOctaveButton.addEventListener("click", toggleBulkOctaveMenu);
+    bulkOctaveMenu.addEventListener("click", event => {
+      const option = event.target.closest(".bulk-beat-option");
+      if (!option || option.disabled) return;
+
+      if (option.dataset.octSet !== undefined) {
+        applyBulkChordOctaves({ set: Number(option.dataset.octSet) });
+      } else if (option.dataset.octDelta !== undefined) {
+        applyBulkChordOctaves({ delta: Number(option.dataset.octDelta) });
+      }
+    });
     resetBeatsButton.addEventListener("click", resetAllChordBeats);
     resetInversionsButton.addEventListener("click", resetAllChordInversions);
+    resetOctavesButton.addEventListener("click", resetAllChordOctaves);
     resetReorderButton.addEventListener("click", resetChordOrder);
 
     document.addEventListener("click", event => {
       if (!event.target.closest("#bulkBeatControl")) {
         closeBulkBeatMenu();
+      }
+      if (!event.target.closest("#bulkInversionControl")) {
+        closeBulkInversionMenu();
+      }
+      if (!event.target.closest("#bulkOctaveControl")) {
+        closeBulkOctaveMenu();
+      }
+      if (!event.target.closest("#diatonicOptions")) {
+        closeDiatonicSubmenus();
       }
 
       if (event.target.closest(".chord-item, .chord-beat-controls")) return;
@@ -4141,6 +5147,9 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         closeBulkBeatMenu();
+        closeBulkInversionMenu();
+        closeBulkOctaveMenu();
+        closeDiatonicSubmenus();
       }
     });
 
