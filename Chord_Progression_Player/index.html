@@ -1984,6 +1984,7 @@
     const diatonicAddMenu = document.getElementById("diatonicAddMenu");
     const diatonicBassMenu = document.getElementById("diatonicBassMenu");
     const dragDeleteBadge = document.getElementById("dragDeleteBadge");
+    const progressionSection = document.querySelector(".progression-section");
     const display = document.getElementById("progressionDisplay");
     const copyProgressionButton = document.getElementById(
       "copyProgressionButton"
@@ -5411,13 +5412,25 @@
       dragDeleteBadge.hidden = true;
     }
 
-    function isPointInsideDisplay(clientX, clientY) {
-      const rect = display.getBoundingClientRect();
+    function isPointInsideRect(rect, clientX, clientY) {
       return (
         clientX >= rect.left &&
         clientX <= rect.right &&
         clientY >= rect.top &&
         clientY <= rect.bottom
+      );
+    }
+
+    function isPointInsideDisplay(clientX, clientY) {
+      return isPointInsideRect(display.getBoundingClientRect(), clientX, clientY);
+    }
+
+    function isPointInsideProgressionSection(clientX, clientY) {
+      if (!progressionSection) return isPointInsideDisplay(clientX, clientY);
+      return isPointInsideRect(
+        progressionSection.getBoundingClientRect(),
+        clientX,
+        clientY
       );
     }
 
@@ -5616,9 +5629,15 @@
           }
           if (!state.active) return;
           event.preventDefault();
-          if (isPointInsideDisplay(touch.clientX, touch.clientY)) {
+          if (isPointInsideProgressionSection(touch.clientX, touch.clientY)) {
             display.classList.add("drag-target");
-            updateDropMarker(touch.clientX, touch.clientY);
+            if (isPointInsideDisplay(touch.clientX, touch.clientY)) {
+              updateDropMarker(touch.clientX, touch.clientY);
+            } else {
+              display.querySelectorAll(".chord-card").forEach(element => {
+                element.classList.remove("drop-before", "drop-after");
+              });
+            }
           } else {
             display.classList.remove("drag-target");
             display.querySelectorAll(".chord-card").forEach(element => {
@@ -5635,12 +5654,10 @@
           display.classList.remove("drop-ready", "drag-target");
           if (!state.active) return;
           const touch = event.changedTouches[0];
-          const rect = display.getBoundingClientRect();
-          const insideDisplay =
-            touch.clientX >= rect.left && touch.clientX <= rect.right &&
-            touch.clientY >= rect.top && touch.clientY <= rect.bottom;
-          if (insideDisplay) {
-            const position = updateDropMarker(touch.clientX, touch.clientY);
+          if (isPointInsideProgressionSection(touch.clientX, touch.clientY)) {
+            const position = isPointInsideDisplay(touch.clientX, touch.clientY)
+              ? updateDropMarker(touch.clientX, touch.clientY)
+              : null;
             const insertIndex = position
               ? position.index + (position.after ? 1 : 0)
               : currentChords.length;
@@ -5674,12 +5691,45 @@
           element.classList.remove("delete-pending");
         });
         updateDropMarker(event.clientX, event.clientY);
-      } else if (draggedDiatonicToken) {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = "copy";
-        display.classList.add("drag-target");
-        updateDropMarker(event.clientX, event.clientY);
       }
+    });
+
+    progressionSection.addEventListener("dragover", event => {
+      if (isPlaying || !draggedDiatonicToken) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "copy";
+      display.classList.add("drag-target");
+      if (isPointInsideDisplay(event.clientX, event.clientY)) {
+        updateDropMarker(event.clientX, event.clientY);
+      } else {
+        display.querySelectorAll(".chord-card").forEach(element => {
+          element.classList.remove("drop-before", "drop-after");
+        });
+      }
+    });
+
+    progressionSection.addEventListener("dragleave", event => {
+      if (!draggedDiatonicToken) return;
+      if (!progressionSection.contains(event.relatedTarget)) {
+        display.classList.remove("drag-target");
+      }
+    });
+
+    progressionSection.addEventListener("drop", event => {
+      if (isPlaying || !draggedDiatonicToken) return;
+      event.preventDefault();
+      const position = isPointInsideDisplay(event.clientX, event.clientY)
+        ? updateDropMarker(event.clientX, event.clientY)
+        : null;
+      const insertIndex = position
+        ? position.index + (position.after ? 1 : 0)
+        : currentChords.length;
+      const token = draggedDiatonicToken;
+      const octave = draggedDiatonicOctave;
+      draggedDiatonicToken = null;
+      draggedDiatonicOctave = 0;
+      display.classList.remove("drop-ready", "drag-target");
+      insertDiatonicChord(token, insertIndex, octave);
     });
 
     document.addEventListener("dragover", event => {
@@ -5722,18 +5772,6 @@
         draggedChordIndex = -1;
         document.body.classList.remove("is-reordering-chord");
         hideDeleteBadge();
-      } else if (draggedDiatonicToken) {
-        event.preventDefault();
-        const position = updateDropMarker(event.clientX, event.clientY);
-        const insertIndex = position
-          ? position.index + (position.after ? 1 : 0)
-          : currentChords.length;
-        const token = draggedDiatonicToken;
-        const octave = draggedDiatonicOctave;
-        draggedDiatonicToken = null;
-        draggedDiatonicOctave = 0;
-        display.classList.remove("drop-ready", "drag-target");
-        insertDiatonicChord(token, insertIndex, octave);
       }
     });
 
