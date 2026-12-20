@@ -160,17 +160,17 @@
       margin-top: 20px;
     }
 
-    .settings-bpm-time {
+    .settings-row-3 {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
+      grid-template-columns: minmax(72px, 82px) 1fr minmax(114px, 124px);
+      gap: 12px;
     }
 
-    .settings-quantize-instrument {
+    .settings-row-2-split {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: minmax(130px, 160px) 1fr;
+      grid-template-columns: minmax(140px, 160px) 1fr;
       gap: 14px;
     }
 
@@ -180,8 +180,8 @@
       color: #888;
     }
 
-    .settings-bpm-time>div,
-    .settings-quantize-instrument>div {
+    .settings-row-3>div,
+    .settings-row-2-split>div {
       min-width: 0;
     }
 
@@ -1269,7 +1269,8 @@
     }
 
     @media (max-width: 560px) {
-      .settings-quantize-instrument {
+      .settings-row-3,
+      .settings-row-2-split {
         grid-template-columns: 1fr;
       }
 
@@ -1375,60 +1376,60 @@
 
     <div class="settings">
 
-      <div>
-        <label for="keySelect">キー</label>
-        <select id="keySelect">
-          <option value="C" selected>C</option>
-          <option value="C#">C#</option>
-          <option value="D">D</option>
-          <option value="D#">D#</option>
-          <option value="E">E</option>
-          <option value="F">F</option>
-          <option value="F#">F#</option>
-          <option value="G">G</option>
-          <option value="G#">G#</option>
-          <option value="A">A</option>
-          <option value="A#">A#</option>
-          <option value="B">B</option>
-        </select>
-      </div>
+      <div class="settings-row-3">
+        <div>
+          <label for="keySelect">キー</label>
+          <select id="keySelect">
+            <option value="C" selected>C</option>
+            <option value="C#">C#</option>
+            <option value="D">D</option>
+            <option value="D#">D#</option>
+            <option value="E">E</option>
+            <option value="F">F</option>
+            <option value="F#">F#</option>
+            <option value="G">G</option>
+            <option value="G#">G#</option>
+            <option value="A">A</option>
+            <option value="A#">A#</option>
+            <option value="B">B</option>
+          </select>
+        </div>
 
-      <div>
-        <label for="scaleSelect">スケール</label>
-        <select id="scaleSelect">
-          <option value="major" selected>メジャー</option>
-          <option value="aeolian">エオリアン (自然短音階)</option>
-          <option value="harmonicMinor">ハーモニック min.</option>
-          <option value="melodicMinor">メロディック min.</option>
-          <option value="blues1">ブルース 1</option>
-          <option value="pentatonic">ペンタトニック</option>
-          <option value="mixolydian911">ミクソリディアン 9/11</option>
-          <option value="lydianDiminished">リディアン dim.</option>
-          <option value="blues2">ブルース 2</option>
-          <option value="majorAugmented">Maj. aug.</option>
-          <option value="arabian">アラビア風</option>
-          <option value="balinese">バリ風</option>
-          <option value="hungarian">ハンガリー風</option>
-          <option value="oriental">オリエンタル</option>
-          <option value="ragaTodi">ラーガ・トーディ</option>
-          <option value="chinese">中国風</option>
-          <option value="hungarian2">ハンガリー風 2</option>
-          <option value="japanese1">日本風 1</option>
-          <option value="japanese2">日本風 2</option>
-          <option value="persian">ペルシャ風</option>
-          <option value="diminished">dim.</option>
-          <option value="wholeTone">ホールトーン</option>
-          <option value="blues3">ブルース 3</option>
-          <option value="dorian">ドリアン</option>
-          <option value="phrygian">フリジアン</option>
-          <option value="lydian">リディアン</option>
-          <option value="mixolydian">ミクソリディアン</option>
-          <option value="aeolianMode">エオリアン (自然短音階)</option>
-          <option value="locrian">ロクリアン</option>
-        </select>
-      </div>
+        <div>
+          <label for="scaleSelect">スケール</label>
+          <select id="scaleSelect">
+            <option value="major" selected>メジャー</option>
+            <option value="aeolian">エオリアン (自然短音階)</option>
+            <option value="harmonicMinor">ハーモニック min.</option>
+            <option value="melodicMinor">メロディック min.</option>
+            <option value="blues1">ブルース 1</option>
+            <option value="pentatonic">ペンタトニック</option>
+            <option value="mixolydian911">ミクソリディアン 9/11</option>
+            <option value="lydianDiminished">リディアン dim.</option>
+            <option value="blues2">ブルース 2</option>
+            <option value="majorAugmented">Maj. aug.</option>
+            <option value="arabian">アラビア風</option>
+            <option value="balinese">バリ風</option>
+            <option value="hungarian">ハンガリー風</option>
+            <option value="oriental">オリエンタル</option>
+            <option value="ragaTodi">ラーガ・トーディ</option>
+            <option value="chinese">中国風</option>
+            <option value="hungarian2">ハンガリー風 2</option>
+            <option value="japanese1">日本風 1</option>
+            <option value="japanese2">日本風 2</option>
+            <option value="persian">ペルシャ風</option>
+            <option value="diminished">dim.</option>
+            <option value="wholeTone">ホールトーン</option>
+            <option value="blues3">ブルース 3</option>
+            <option value="dorian">ドリアン</option>
+            <option value="phrygian">フリジアン</option>
+            <option value="lydian">リディアン</option>
+            <option value="mixolydian">ミクソリディアン</option>
+            <option value="aeolianMode">エオリアン (自然短音階)</option>
+            <option value="locrian">ロクリアン</option>
+          </select>
+        </div>
 
-      <div class="settings-bpm-time">
         <div>
           <label for="bpmInput">BPM <span class="bpm-range">(20〜360)</span></label>
           <div class="bpm-control">
@@ -1447,7 +1448,9 @@
             </div>
           </div>
         </div>
+      </div>
 
+      <div class="settings-row-2-split">
         <div>
           <label for="timeSignatureSelect">拍子</label>
           <select id="timeSignatureSelect">
@@ -1460,9 +1463,21 @@
             <option value="12/8">12/8</option>
           </select>
         </div>
+
+        <div>
+          <label for="instrumentSelect">音色</label>
+          <select id="instrumentSelect">
+            <option value="acoustic_grand_piano">
+              アコースティックピアノ
+            </option>
+            <option value="acoustic_guitar_steel">
+              アコースティックギター
+            </option>
+          </select>
+        </div>
       </div>
 
-      <div class="settings-quantize-instrument">
+      <div class="settings-row-2-split">
         <div>
           <label for="quantizeSelect">拍の単位</label>
           <select id="quantizeSelect" title="1拍（●1個）あたりの音価・クオンタイズ値">
@@ -1490,28 +1505,16 @@
         </div>
 
         <div>
-          <label for="instrumentSelect">音色</label>
-          <select id="instrumentSelect">
-            <option value="acoustic_grand_piano">
-              アコースティックピアノ
-            </option>
-            <option value="acoustic_guitar_steel">
-              アコースティックギター
-            </option>
+          <label for="playStyleSelect">演奏スタイル</label>
+          <select id="playStyleSelect">
+            <option value="block">通常（コード弾き）</option>
+            <option value="strum">ストラム</option>
+            <option value="arp_up">アルペジオ（上昇）</option>
+            <option value="arp_down">アルペジオ（下降）</option>
+            <option value="arp_updown">アルペジオ（往復・上昇→下降）</option>
+            <option value="arp_downup">アルペジオ（往復・下降→上昇）</option>
           </select>
         </div>
-      </div>
-
-      <div class="settings-full">
-        <label for="playStyleSelect">演奏スタイル</label>
-        <select id="playStyleSelect">
-          <option value="block">通常（コード弾き）</option>
-          <option value="strum">ストラム</option>
-          <option value="arp_up">アルペジオ（上昇）</option>
-          <option value="arp_down">アルペジオ（下降）</option>
-          <option value="arp_updown">アルペジオ（往復・上昇→下降）</option>
-          <option value="arp_downup">アルペジオ（往復・下降→上昇）</option>
-        </select>
       </div>
 
       <div class="settings-full settings-checkboxes">
