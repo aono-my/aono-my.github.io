@@ -885,7 +885,7 @@
       <div class="settings-bpm-instrument">
         <div>
           <label for="bpmInput">BPM</label>
-          <input id="bpmInput" type="number" min="40" max="360" value="120">
+          <input id="bpmInput" type="number" min="20" max="360" value="120">
         </div>
 
         <div>
@@ -1471,7 +1471,7 @@
 
       try {
         const bpm = Math.max(
-          40,
+          20,
           Math.min(360, Number(bpmInput.value) || 120)
         );
         const program = MIDI_PROGRAMS[instrumentSelect.value] ?? 0;
@@ -2962,7 +2962,7 @@
       }
 
       const bpm = Math.max(
-        40,
+        20,
         Math.min(360, Number(bpmInput.value) || 120)
       );
 
