@@ -1639,7 +1639,8 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="-2">Oct -2</button>
           </div>
         </div>
-        <button type="button" class="diatonic-option-button diatonic-option-reset" data-option-reset="true" disabled>一括解除</button>
+        <button type="button" class="diatonic-option-button diatonic-option-reset" data-option-reset="true" disabled
+          title="選択中のコード装飾（7th〜Oct）をすべて解除">一括解除</button>
       </div>
     </div>
 
@@ -5581,8 +5582,13 @@
       selectedPopularId = null;
       previewDiatonicChord = null;
       previewDiatonicOctave = 0;
+      selectedDiatonicSuffix = "";
+      selectedDiatonicBass = "";
+      selectedDiatonicOctave = 0;
+      closeDiatonicSubmenus();
       clearError();
       renderProgression({ saveReorderBase: true });
+      renderDiatonicButtons();
       updateButtonState();
       updatePopularButtons();
       if (focusInput) {
