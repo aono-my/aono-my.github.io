@@ -1429,7 +1429,10 @@
           <button type="button" class="diatonic-option-button" data-option-menu="seventh" aria-haspopup="menu" aria-expanded="false">7th ▾</button>
           <div class="diatonic-submenu" id="diatonicSeventhMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="6">6th</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="6/9">6/9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7">7th</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b5">7b5</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#5">7#5</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#9">7#9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9">9th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b9">♭9</button>
@@ -1438,6 +1441,8 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#11">#11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13">13th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b13">♭13</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1455,6 +1460,8 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9">maj9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj11">maj11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj13">maj13</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#11">maj7#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#5">maj7#5</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1470,9 +1477,18 @@
           <div class="diatonic-submenu" id="diatonicSusMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus4">sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus2">sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
           </div>
         </div>
-        <button type="button" class="diatonic-option-button" data-chord-suffix="aug">Aug</button>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="aug" aria-haspopup="menu" aria-expanded="false">Aug ▾</button>
+          <div class="diatonic-submenu" id="diatonicAugMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug">aug</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug7">aug7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="augMaj7">augMaj7</button>
+          </div>
+        </div>
         <div class="diatonic-option-group">
           <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu" aria-expanded="false">Bass ▾</button>
           <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
@@ -2509,6 +2525,14 @@
         return [0, 3, 6];
       }
 
+      if (/^aug(?:maj|M)7$/i.test(suffix)) {
+        return [0, 4, 8, 11];
+      }
+
+      if (/^aug7$/i.test(suffix)) {
+        return [0, 4, 8, 10];
+      }
+
       if (/^(aug|\+)$/i.test(suffix)) {
         return [0, 4, 8];
       }
@@ -2535,12 +2559,17 @@
         intervals = [0, 3, 7];
       }
 
-      if (/^sus2/i.test(suffix)) {
+      if (/sus2/i.test(suffix)) {
         intervals = [0, 2, 7];
-        suffix = suffix.replace(/^sus2/i, "");
-      } else if (/^sus4/i.test(suffix) || /^sus/i.test(suffix)) {
+        suffix = suffix.replace(/sus2/i, "");
+      } else if (/sus4/i.test(suffix) || /sus/i.test(suffix)) {
         intervals = [0, 5, 7];
-        suffix = suffix.replace(/^sus4?/i, "");
+        suffix = suffix.replace(/sus4?/i, "");
+      }
+
+      if (/^6\/?9/i.test(suffix)) {
+        intervals.push(9, 14);
+        suffix = suffix.replace(/^6\/?9/i, "");
       }
 
       const extensionMatch = suffix.match(/^(13|11|9|7|6)/);
@@ -4342,10 +4371,14 @@
         if (
           suffix === "sus4" ||
           suffix === "sus2" ||
+          suffix === "7sus4" ||
+          suffix === "9sus4" ||
           suffix === "dim" ||
           suffix === "dim7" ||
           suffix === "m7b5" ||
-          suffix === "aug"
+          suffix === "aug" ||
+          suffix === "aug7" ||
+          suffix === "augMaj7"
         ) {
           token = baseEntry.rootName + suffix;
         } else if (/^maj/i.test(suffix)) {
@@ -4406,18 +4439,32 @@
       }
     }
 
+    const DIATONIC_EQUIVALENT_SUFFIXES = new Map([
+      ["aug7", new Set(["aug7", "7#5"])],
+      ["7#5", new Set(["aug7", "7#5"])],
+      ["augMaj7", new Set(["augMaj7", "maj7#5"])],
+      ["maj7#5", new Set(["augMaj7", "maj7#5"])],
+      ["7#9", new Set(["7#9", "9#9"])],
+      ["9#9", new Set(["7#9", "9#9"])]
+    ]);
+
     function updateDiatonicOptionStates() {
       const seventhBtn = diatonicOptions.querySelector('[data-option-menu="seventh"]');
       const addBtn = diatonicOptions.querySelector('[data-option-menu="add"]');
       const majBtn = diatonicOptions.querySelector('[data-option-menu="maj"]');
       const dimBtn = diatonicOptions.querySelector('[data-option-menu="dim"]');
       const susBtn = diatonicOptions.querySelector('[data-option-menu="sus"]');
+      const augBtn = diatonicOptions.querySelector('[data-option-menu="aug"]');
       const bassBtn = diatonicOptions.querySelector('[data-option-menu="bass"]');
       const resetBtn = diatonicOptions.querySelector('[data-option-reset="true"]');
 
       const seventhLabels = {
         "6": "6th",
+        "6/9": "6/9",
         "7": "7th",
+        "7b5": "7b5",
+        "7#5": "7#5",
+        "aug7": "7#5",
         "7#9": "7#9",
         "9": "9th",
         "7b9": "♭9",
@@ -4425,13 +4472,29 @@
         "11": "11th",
         "7#11": "#11",
         "13": "13th",
-        "7b13": "♭13"
+        "7b13": "♭13",
+        "7sus4": "7sus4",
+        "9sus4": "9sus4"
       };
       const addSuffixes = new Set(["add9", "add11", "add13"]);
-      const majSuffixes = new Set(["maj7", "maj9", "maj11", "maj13"]);
+      const majLabels = {
+        "maj7": "maj7",
+        "maj9": "maj9",
+        "maj11": "maj11",
+        "maj13": "maj13",
+        "maj7#11": "maj7#11",
+        "maj7#5": "maj7#5",
+        "augMaj7": "maj7#5"
+      };
       const dimSuffixes = new Set(["dim", "dim7", "m7b5"]);
-      const susSuffixes = new Set(["sus4", "sus2"]);
-
+      const susSuffixes = new Set(["sus4", "sus2", "7sus4", "9sus4"]);
+      const augLabels = {
+        "aug": "aug",
+        "aug7": "aug7",
+        "7#5": "aug7",
+        "augMaj7": "augMaj7",
+        "maj7#5": "augMaj7"
+      };
       const hasAnyOption =
         selectedDiatonicSuffix !== "" ||
         selectedDiatonicBass !== "" ||
@@ -4454,9 +4517,9 @@
       }
 
       if (majBtn) {
-        const isMaj = majSuffixes.has(selectedDiatonicSuffix);
-        majBtn.classList.toggle("active", isMaj);
-        majBtn.textContent = isMaj ? `${selectedDiatonicSuffix} ▾` : "Maj ▾";
+        const majLabel = majLabels[selectedDiatonicSuffix];
+        majBtn.classList.toggle("active", Boolean(majLabel));
+        majBtn.textContent = majLabel ? `${majLabel} ▾` : "Maj ▾";
       }
 
       if (dimBtn) {
@@ -4473,18 +4536,23 @@
         susBtn.textContent = isSus ? `${selectedDiatonicSuffix} ▾` : "Sus ▾";
       }
 
+      if (augBtn) {
+        const augLabel = augLabels[selectedDiatonicSuffix];
+        augBtn.classList.toggle("active", Boolean(augLabel));
+        augBtn.textContent = augLabel ? `${augLabel} ▾` : "Aug ▾";
+      }
+
       if (bassBtn) {
         const hasBass = selectedDiatonicBass !== "";
         bassBtn.classList.toggle("active", hasBass);
         bassBtn.textContent = hasBass ? `/${selectedDiatonicBass} ▾` : "Bass ▾";
       }
 
+      const activeSet = DIATONIC_EQUIVALENT_SUFFIXES.get(selectedDiatonicSuffix) ||
+        new Set(selectedDiatonicSuffix ? [selectedDiatonicSuffix] : []);
+
       diatonicOptions.querySelectorAll("[data-chord-suffix]").forEach(btn => {
-        if (btn.classList.contains("diatonic-option-button")) {
-          btn.classList.toggle("active", btn.dataset.chordSuffix === selectedDiatonicSuffix);
-        } else {
-          btn.classList.toggle("active", btn.dataset.chordSuffix === selectedDiatonicSuffix);
-        }
+        btn.classList.toggle("active", activeSet.has(btn.dataset.chordSuffix));
       });
 
       diatonicBassMenu.querySelectorAll("[data-bass-note]").forEach(btn => {
@@ -4970,7 +5038,27 @@
       const suffixBtn = event.target.closest("[data-chord-suffix]");
       if (suffixBtn) {
         const nextSuffix = suffixBtn.dataset.chordSuffix;
-        selectedDiatonicSuffix = selectedDiatonicSuffix === nextSuffix ? "" : nextSuffix;
+        const menuId = suffixBtn.closest(".diatonic-submenu")?.id;
+        const isEquivalentActive =
+          selectedDiatonicSuffix === nextSuffix ||
+          (DIATONIC_EQUIVALENT_SUFFIXES.get(selectedDiatonicSuffix)?.has(nextSuffix) ?? false);
+
+        if (isEquivalentActive) {
+          if (selectedDiatonicSuffix === "aug7" || selectedDiatonicSuffix === "7#5") {
+            selectedDiatonicSuffix = menuId === "diatonicAugMenu" ? "7" : "aug";
+          } else if (selectedDiatonicSuffix === "augMaj7" || selectedDiatonicSuffix === "maj7#5") {
+            selectedDiatonicSuffix = menuId === "diatonicAugMenu" ? "maj7" : "aug";
+          } else if (selectedDiatonicSuffix === "7sus4") {
+            selectedDiatonicSuffix = menuId === "diatonicSusMenu" ? "7" : "sus4";
+          } else if (selectedDiatonicSuffix === "9sus4") {
+            selectedDiatonicSuffix = menuId === "diatonicSusMenu" ? "9" : "sus4";
+          } else {
+            selectedDiatonicSuffix = "";
+          }
+        } else {
+          selectedDiatonicSuffix = nextSuffix;
+        }
+
         closeDiatonicSubmenus();
         renderDiatonicButtons({ triggerPreview: true });
         return;
