@@ -1913,7 +1913,7 @@
       const chordPart = chordNames.slice(0, 6).join("-") || "progression";
       const suffix = chordNames.length > 6 ? "-etc" : "";
 
-      return `${key}_${bpm}bpm_${timeSig}_${chordPart}${suffix}.mid`;
+      return `Key-${key}_${bpm}bpm_${timeSig}_${chordPart}${suffix}.mid`;
     }
 
     function downloadMidiFile() {
@@ -1940,9 +1940,9 @@
         link.download = buildMidiFileName(bpm);
         link.click();
         setTimeout(() => URL.revokeObjectURL(downloadUrl), 1000);
-        showActionStatus("MIDIを保存しました");
+        showActionStatus("MIDIをダウンロードしました");
       } catch (error) {
-        showActionStatus("保存に失敗しました");
+        showActionStatus("ダウンロードできませんでした");
       }
     }
 
