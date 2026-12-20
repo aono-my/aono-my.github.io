@@ -1584,10 +1584,19 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9#9">#9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="11">11th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7#11">#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9#11">9#11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13">13th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b13">♭13</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9b13">9♭13</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(b9,#11)">7(♭9,#11)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(b9,b13)">7(♭9,♭13)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(#9,#11)">7(#9,#11)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(#9,b13)">7(#9,♭13)</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13sus4">13sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus2">7sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus2">9sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1607,7 +1616,10 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj11">maj11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj13">maj13</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#11">maj7#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9#11">maj9#11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#5">maj7#5</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus4">maj7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus2">maj7sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1615,7 +1627,9 @@
           <div class="diatonic-submenu" id="diatonicDimMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim">dim</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim7">dim7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim(maj7)">dim(maj7)</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="m7b5">half-dim</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="m9b5">m9♭5</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1625,6 +1639,11 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus2">sus2</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13sus4">13sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus4">maj7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus2">7sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus2">9sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus2">maj7sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -1632,7 +1651,9 @@
           <div class="diatonic-submenu" id="diatonicAugMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug">aug</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug7">aug7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug9">aug9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="augMaj7">augMaj7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="augMaj9">augMaj9</button>
           </div>
         </div>
         <div class="diatonic-option-group">
@@ -2946,34 +2967,33 @@
         return intervals;
       }
 
-      suffix = suffix.replace(/♭/g, "b").replace(/♯/g, "#");
-
-      if (/^m7b5$/i.test(suffix) || /^ø7$/i.test(suffix)) {
-        return [0, 3, 6, 10];
-      }
-
-      if (/^(dim7|°7)$/i.test(suffix)) {
-        return [0, 3, 6, 9];
-      }
-
-      if (/^(dim|°)$/i.test(suffix)) {
-        return [0, 3, 6];
-      }
-
-      if (/^aug(?:maj|M)7$/i.test(suffix)) {
-        return [0, 4, 8, 11];
-      }
-
-      if (/^aug7$/i.test(suffix)) {
-        return [0, 4, 8, 10];
-      }
-
-      if (/^(aug|\+)$/i.test(suffix)) {
-        return [0, 4, 8];
-      }
+      suffix = suffix
+        .replace(/♭/g, "b")
+        .replace(/♯/g, "#")
+        .replace(/[(),\s]/g, "");
 
       let isMinor = false;
       let isMajorSeventh = false;
+      let isDiminished = false;
+      let isAugmented = false;
+
+      if (/^(?:m(?:7|9|11|13)?b5|ø7?)/i.test(suffix)) {
+        isMinor = true;
+        intervals = [0, 3, 6];
+        suffix = suffix.replace(/^ø7?/i, "7").replace(/^m/i, "").replace(/b5/i, "");
+      } else if (/^(?:dim7|°7)/i.test(suffix)) {
+        isDiminished = true;
+        intervals = [0, 3, 6, 9];
+        suffix = suffix.replace(/^(?:dim7|°7)/i, "");
+      } else if (/^(?:dim|°)/i.test(suffix)) {
+        isDiminished = true;
+        intervals = [0, 3, 6];
+        suffix = suffix.replace(/^(?:dim|°)/i, "");
+      } else if (/^(?:aug|\+)/i.test(suffix)) {
+        isAugmented = true;
+        intervals = [0, 4, 8];
+        suffix = suffix.replace(/^(?:aug|\+)/i, "");
+      }
 
       if (/^m(?:maj|M)(?=\d)/.test(suffix)) {
         isMinor = true;
@@ -2985,12 +3005,12 @@
       } else if (/^M(?=\d)/.test(suffix)) {
         isMajorSeventh = true;
         suffix = suffix.replace(/^M/, "");
-      } else if (/^m(?!aj)/i.test(suffix)) {
+      } else if (!isDiminished && !isAugmented && /^m(?!aj)/i.test(suffix)) {
         isMinor = true;
         suffix = suffix.replace(/^m/i, "");
       }
 
-      if (isMinor) {
+      if (isMinor && !isDiminished && intervals[2] !== 6) {
         intervals = [0, 3, 7];
       }
 
@@ -3025,6 +3045,8 @@
         }
 
         suffix = suffix.slice(extensionMatch[1].length);
+      } else if (isMajorSeventh) {
+        intervals.push(11);
       }
 
       const addMatch = suffix.match(/^add(9|11|13)/i);
@@ -4985,12 +5007,21 @@
           suffix === "sus2" ||
           suffix === "7sus4" ||
           suffix === "9sus4" ||
+          suffix === "13sus4" ||
+          suffix === "maj7sus4" ||
+          suffix === "7sus2" ||
+          suffix === "9sus2" ||
+          suffix === "maj7sus2" ||
           suffix === "dim" ||
           suffix === "dim7" ||
+          suffix === "dim(maj7)" ||
           suffix === "m7b5" ||
+          suffix === "m9b5" ||
           suffix === "aug" ||
           suffix === "aug7" ||
-          suffix === "augMaj7"
+          suffix === "aug9" ||
+          suffix === "augMaj7" ||
+          suffix === "augMaj9"
         ) {
           token = baseEntry.rootName + suffix;
         } else if (/^maj/i.test(suffix)) {
@@ -5078,10 +5109,19 @@
         "9#9": "#9",
         "11": "11th",
         "7#11": "#11",
+        "9#11": "9#11",
         "13": "13th",
         "7b13": "♭13",
+        "9b13": "9♭13",
+        "7(b9,#11)": "7(♭9,#11)",
+        "7(b9,b13)": "7(♭9,♭13)",
+        "7(#9,#11)": "7(#9,#11)",
+        "7(#9,b13)": "7(#9,♭13)",
         "7sus4": "7sus4",
-        "9sus4": "9sus4"
+        "9sus4": "9sus4",
+        "13sus4": "13sus4",
+        "7sus2": "7sus2",
+        "9sus2": "9sus2"
       };
       const addSuffixes = new Set(["add9", "add11", "add13"]);
       const majLabels = {
@@ -5091,16 +5131,31 @@
         "maj11": "maj11",
         "maj13": "maj13",
         "maj7#11": "maj7#11",
+        "maj9#11": "maj9#11",
         "maj7#5": "maj7#5",
+        "maj7sus4": "maj7sus4",
+        "maj7sus2": "maj7sus2",
         "augMaj7": "maj7#5"
       };
-      const dimSuffixes = new Set(["dim", "dim7", "m7b5"]);
-      const susSuffixes = new Set(["sus4", "sus2", "7sus4", "9sus4"]);
+      const dimSuffixes = new Set(["dim", "dim7", "dim(maj7)", "m7b5", "m9b5"]);
+      const susSuffixes = new Set([
+        "sus4",
+        "sus2",
+        "7sus4",
+        "9sus4",
+        "13sus4",
+        "maj7sus4",
+        "7sus2",
+        "9sus2",
+        "maj7sus2"
+      ]);
       const augLabels = {
         "aug": "aug",
         "aug7": "aug7",
+        "aug9": "aug9",
         "7#5": "aug7",
         "augMaj7": "augMaj7",
+        "augMaj9": "augMaj9",
         "maj7#5": "augMaj7"
       };
       const hasAnyOption =
@@ -5133,9 +5188,12 @@
       if (dimBtn) {
         const isDim = dimSuffixes.has(selectedDiatonicSuffix);
         dimBtn.classList.toggle("active", isDim);
-        dimBtn.textContent = isDim
-          ? `${selectedDiatonicSuffix === "m7b5" ? "half-dim" : selectedDiatonicSuffix} ▾`
-          : "Dim ▾";
+        const dimText = selectedDiatonicSuffix === "m7b5"
+          ? "half-dim"
+          : selectedDiatonicSuffix === "m9b5"
+            ? "m9♭5"
+            : selectedDiatonicSuffix;
+        dimBtn.textContent = isDim ? `${dimText} ▾` : "Dim ▾";
       }
 
       if (susBtn) {
@@ -5661,6 +5719,33 @@
       renderDiatonicButtons();
     });
 
+    const COMBINED_SUFFIX_PARTS = {
+      "aug7": { aug: "7", seventh: "aug" },
+      "7#5": { aug: "7", seventh: "aug" },
+      "aug9": { aug: "9", seventh: "aug" },
+      "augMaj7": { aug: "maj7", maj: "aug" },
+      "maj7#5": { aug: "maj7", maj: "aug" },
+      "augMaj9": { aug: "maj9", maj: "aug" },
+      "7sus4": { sus: "7", seventh: "sus4" },
+      "9sus4": { sus: "9", seventh: "sus4" },
+      "13sus4": { sus: "13", seventh: "sus4" },
+      "maj7sus4": { sus: "maj7", maj: "sus4" },
+      "7sus2": { sus: "7", seventh: "sus2" },
+      "9sus2": { sus: "9", seventh: "sus2" },
+      "maj7sus2": { sus: "maj7", maj: "sus2" },
+      "dim(maj7)": { dim: "maj7", maj: "dim" },
+      "m9b5": { dim: "9", seventh: "m7b5" }
+    };
+
+    const SUBMENU_TO_GROUP = {
+      diatonicSeventhMenu: "seventh",
+      diatonicAddMenu: "add",
+      diatonicMajMenu: "maj",
+      diatonicDimMenu: "dim",
+      diatonicSusMenu: "sus",
+      diatonicAugMenu: "aug"
+    };
+
     diatonicOptions.addEventListener("click", event => {
       if (isPlaying) return;
 
@@ -5672,22 +5757,9 @@
             selectedDiatonicBass = "";
           } else if (menuType === "octave") {
             selectedDiatonicOctave = 0;
-          } else if (
-            selectedDiatonicSuffix === "aug7" ||
-            selectedDiatonicSuffix === "7#5"
-          ) {
-            selectedDiatonicSuffix = menuType === "aug" ? "7" : "aug";
-          } else if (
-            selectedDiatonicSuffix === "augMaj7" ||
-            selectedDiatonicSuffix === "maj7#5"
-          ) {
-            selectedDiatonicSuffix = menuType === "aug" ? "maj7" : "aug";
-          } else if (selectedDiatonicSuffix === "7sus4") {
-            selectedDiatonicSuffix = menuType === "sus" ? "7" : "sus4";
-          } else if (selectedDiatonicSuffix === "9sus4") {
-            selectedDiatonicSuffix = menuType === "sus" ? "9" : "sus4";
           } else {
-            selectedDiatonicSuffix = "";
+            selectedDiatonicSuffix =
+              COMBINED_SUFFIX_PARTS[selectedDiatonicSuffix]?.[menuType] ?? "";
           }
           closeDiatonicSubmenus();
           renderDiatonicButtons({ triggerPreview: true });
@@ -5722,32 +5794,42 @@
       if (suffixBtn) {
         const nextSuffix = suffixBtn.dataset.chordSuffix;
         const menuId = suffixBtn.closest(".diatonic-submenu")?.id;
+        const groupType = SUBMENU_TO_GROUP[menuId];
         const isEquivalentActive =
           selectedDiatonicSuffix === nextSuffix ||
           (DIATONIC_EQUIVALENT_SUFFIXES.get(selectedDiatonicSuffix)?.has(nextSuffix) ?? false);
 
         if (isEquivalentActive) {
-          if (selectedDiatonicSuffix === "aug7" || selectedDiatonicSuffix === "7#5") {
-            selectedDiatonicSuffix = menuId === "diatonicAugMenu" ? "7" : "aug";
-          } else if (selectedDiatonicSuffix === "augMaj7" || selectedDiatonicSuffix === "maj7#5") {
-            selectedDiatonicSuffix = menuId === "diatonicAugMenu" ? "maj7" : "aug";
-          } else if (selectedDiatonicSuffix === "7sus4") {
-            selectedDiatonicSuffix = menuId === "diatonicSusMenu" ? "7" : "sus4";
-          } else if (selectedDiatonicSuffix === "9sus4") {
-            selectedDiatonicSuffix = menuId === "diatonicSusMenu" ? "9" : "sus4";
-          } else {
-            selectedDiatonicSuffix = "";
-          }
+          selectedDiatonicSuffix =
+            COMBINED_SUFFIX_PARTS[selectedDiatonicSuffix]?.[groupType] ?? "";
         } else {
           const combinedMap = {
             "7|sus4": "7sus4",
             "sus4|7": "7sus4",
             "9|sus4": "9sus4",
             "sus4|9": "9sus4",
+            "13|sus4": "13sus4",
+            "sus4|13": "13sus4",
+            "maj7|sus4": "maj7sus4",
+            "sus4|maj7": "maj7sus4",
+            "7|sus2": "7sus2",
+            "sus2|7": "7sus2",
+            "9|sus2": "9sus2",
+            "sus2|9": "9sus2",
+            "maj7|sus2": "maj7sus2",
+            "sus2|maj7": "maj7sus2",
             "7|aug": "aug7",
             "aug|7": "7#5",
+            "9|aug": "aug9",
+            "aug|9": "aug9",
             "maj7|aug": "augMaj7",
-            "aug|maj7": "maj7#5"
+            "aug|maj7": "maj7#5",
+            "maj9|aug": "augMaj9",
+            "aug|maj9": "augMaj9",
+            "dim|maj7": "dim(maj7)",
+            "maj7|dim": "dim(maj7)",
+            "m7b5|9": "m9b5",
+            "9|m7b5": "m9b5"
           };
           selectedDiatonicSuffix =
             combinedMap[`${selectedDiatonicSuffix}|${nextSuffix}`] || nextSuffix;
