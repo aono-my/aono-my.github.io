@@ -180,12 +180,15 @@
 
     .bpm-spin-buttons {
       position: absolute;
-      top: 4px;
+      top: 5px;
       right: 6px;
-      bottom: 4px;
-      width: 18px;
+      bottom: 5px;
+      width: 16px;
       display: flex;
       flex-direction: column;
+      background: #f1f1f1;
+      border-radius: 3px;
+      overflow: hidden;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.15s ease;
@@ -205,28 +208,33 @@
       flex: 1;
       padding: 0;
       border: 0;
-      border-radius: 3px;
+      border-radius: 0;
       background: transparent;
       color: #666;
-      font-size: 8px;
       line-height: 1;
       display: grid;
       place-items: center;
       cursor: pointer;
     }
 
+    .bpm-spin-buttons svg {
+      width: 8px;
+      height: 5px;
+      fill: currentColor;
+    }
+
     .bpm-spin-buttons button:hover:not(:disabled) {
-      background: #f0f0f0;
+      background: #e4e4e4;
       color: #222;
     }
 
     .bpm-spin-buttons button:active:not(:disabled) {
-      background: #e2e2e2;
+      background: #d8d8d8;
     }
 
     .bpm-spin-buttons button:disabled {
       background: transparent;
-      color: #d0d0d0;
+      color: #ccc;
       cursor: default;
     }
 
@@ -960,8 +968,12 @@
           <div class="bpm-control">
             <input id="bpmInput" type="number" min="20" max="360" value="120">
             <div class="bpm-spin-buttons">
-              <button type="button" id="bpmUpButton" aria-label="BPMを1上げる" title="BPMを1上げる">▲</button>
-              <button type="button" id="bpmDownButton" aria-label="BPMを1下げる" title="BPMを1下げる">▼</button>
+              <button type="button" id="bpmUpButton" aria-label="BPMを1上げる" title="BPMを1上げる">
+                <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M5 1L9 5H1Z" /></svg>
+              </button>
+              <button type="button" id="bpmDownButton" aria-label="BPMを1下げる" title="BPMを1下げる">
+                <svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1H9L5 5Z" /></svg>
+              </button>
             </div>
           </div>
         </div>
