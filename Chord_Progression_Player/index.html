@@ -1292,8 +1292,52 @@
     }
 
     @media (max-width: 560px) {
+      .settings {
+        grid-template-columns: 1fr 1.25fr;
+        gap: 10px;
+      }
+
+      .settings select,
+      .settings input[type="number"] {
+        padding: 8px 10px;
+      }
+
       .settings-row-2-split {
-        grid-template-columns: 1fr;
+        display: contents;
+      }
+
+      .settings-bpm-key {
+        order: 1;
+        grid-column: 1 / -1;
+        grid-template-columns: 118px 1fr;
+        gap: 10px;
+      }
+
+      .field-time-sig {
+        order: 2;
+      }
+
+      .field-quantize {
+        order: 3;
+      }
+
+      .field-scale {
+        order: 4;
+        grid-column: 1 / -1;
+      }
+
+      .field-instrument {
+        order: 5;
+        grid-column: 1 / -1;
+      }
+
+      .field-play-style {
+        order: 6;
+        grid-column: 1 / -1;
+      }
+
+      .settings-checkboxes {
+        order: 7;
       }
 
       .diatonic-options-break {
@@ -1304,8 +1348,8 @@
         order: 1;
         flex-direction: row;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: flex-start;
+        gap: 10px;
         flex-basis: 100%;
       }
 
@@ -1469,7 +1513,7 @@
           </div>
         </div>
 
-        <div>
+        <div class="field-scale">
           <label for="scaleSelect">スケール</label>
           <select id="scaleSelect">
             <option value="major" selected>メジャー</option>
@@ -1506,7 +1550,7 @@
       </div>
 
       <div class="settings-row-2-split">
-        <div>
+        <div class="field-time-sig">
           <label for="timeSignatureSelect">拍子</label>
           <select id="timeSignatureSelect">
             <option value="4/4" selected>4/4</option>
@@ -1519,7 +1563,7 @@
           </select>
         </div>
 
-        <div>
+        <div class="field-instrument">
           <label for="instrumentSelect">音色</label>
           <select id="instrumentSelect">
             <option value="acoustic_grand_piano">
@@ -1533,7 +1577,7 @@
       </div>
 
       <div class="settings-row-2-split">
-        <div>
+        <div class="field-quantize">
           <label for="quantizeSelect">拍の単位</label>
           <select id="quantizeSelect" title="1拍（●1個）あたりの音価・クオンタイズ値">
             <option value="1920">1/1</option>
@@ -1559,7 +1603,7 @@
           </select>
         </div>
 
-        <div>
+        <div class="field-play-style">
           <label for="playStyleSelect">演奏スタイル</label>
           <select id="playStyleSelect">
             <option value="block">通常（コード弾き）</option>
