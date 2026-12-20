@@ -5631,13 +5631,7 @@
           event.preventDefault();
           if (isPointInsideProgressionSection(touch.clientX, touch.clientY)) {
             display.classList.add("drag-target");
-            if (isPointInsideDisplay(touch.clientX, touch.clientY)) {
-              updateDropMarker(touch.clientX, touch.clientY);
-            } else {
-              display.querySelectorAll(".chord-card").forEach(element => {
-                element.classList.remove("drop-before", "drop-after");
-              });
-            }
+            updateDropMarker(touch.clientX, touch.clientY);
           } else {
             display.classList.remove("drag-target");
             display.querySelectorAll(".chord-card").forEach(element => {
@@ -5655,9 +5649,7 @@
           if (!state.active) return;
           const touch = event.changedTouches[0];
           if (isPointInsideProgressionSection(touch.clientX, touch.clientY)) {
-            const position = isPointInsideDisplay(touch.clientX, touch.clientY)
-              ? updateDropMarker(touch.clientX, touch.clientY)
-              : null;
+            const position = updateDropMarker(touch.clientX, touch.clientY);
             const insertIndex = position
               ? position.index + (position.after ? 1 : 0)
               : currentChords.length;
@@ -5699,28 +5691,23 @@
       event.preventDefault();
       event.dataTransfer.dropEffect = "copy";
       display.classList.add("drag-target");
-      if (isPointInsideDisplay(event.clientX, event.clientY)) {
-        updateDropMarker(event.clientX, event.clientY);
-      } else {
-        display.querySelectorAll(".chord-card").forEach(element => {
-          element.classList.remove("drop-before", "drop-after");
-        });
-      }
+      updateDropMarker(event.clientX, event.clientY);
     });
 
     progressionSection.addEventListener("dragleave", event => {
       if (!draggedDiatonicToken) return;
       if (!progressionSection.contains(event.relatedTarget)) {
         display.classList.remove("drag-target");
+        display.querySelectorAll(".chord-card").forEach(element => {
+          element.classList.remove("drop-before", "drop-after");
+        });
       }
     });
 
     progressionSection.addEventListener("drop", event => {
       if (isPlaying || !draggedDiatonicToken) return;
       event.preventDefault();
-      const position = isPointInsideDisplay(event.clientX, event.clientY)
-        ? updateDropMarker(event.clientX, event.clientY)
-        : null;
+      const position = updateDropMarker(event.clientX, event.clientY);
       const insertIndex = position
         ? position.index + (position.after ? 1 : 0)
         : currentChords.length;
