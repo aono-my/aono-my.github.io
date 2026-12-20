@@ -707,6 +707,12 @@
       cursor: grabbing;
     }
 
+    .chord-card.dragging.delete-pending .chord-item {
+      border-color: #e06c75;
+      background: #fff5f5;
+      color: #c0392b;
+    }
+
     .chord-card.reorder-disabled,
     .chord-card.reorder-disabled .chord-item {
       cursor: default;
@@ -1199,7 +1205,7 @@
               コードを選択すると構成音を表示。
             </span>
             <span id="progressionInstruction" class="progression-instruction">
-              停止中は「−/+」で拍数、<br class="mobile-line-break">「∨/∧」で転回形、<br class="mobile-line-break">ドラッグで並べ替えが可能。
+              停止中は「−/+」で拍数、<br class="mobile-line-break">「∨/∧」で転回形、<br class="mobile-line-break">ドラッグで並べ替え・削除が可能。
             </span>
           </div>
           <div class="progression-copy-controls" id="progressionCopyControls">
@@ -3082,7 +3088,9 @@
         });
         card.addEventListener("dragend", () => {
           draggedChordIndex = -1;
-          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-before", "drop-after"));
+          display.querySelectorAll(".chord-card").forEach(element => {
+            element.classList.remove("dragging", "delete-pending", "drop-before", "drop-after");
+          });
         });
 
         card.addEventListener("touchstart", event => {
@@ -3113,7 +3121,15 @@
           }
           if (!state.active) return;
           event.preventDefault();
-          updateDropMarker(state.x, state.y);
+          if (isPointInsideDisplay(state.x, state.y)) {
+            card.classList.remove("delete-pending");
+            updateDropMarker(state.x, state.y);
+          } else {
+            card.classList.add("delete-pending");
+            display.querySelectorAll(".chord-card").forEach(element => {
+              element.classList.remove("drop-before", "drop-after");
+            });
+          }
         }, { passive: false });
         card.addEventListener("touchend", event => {
           const state = touchReorderState;
@@ -3122,18 +3138,24 @@
           touchReorderState = null;
           if (!state.active) return;
           const touch = event.changedTouches[0];
-          const position = updateDropMarker(touch.clientX, touch.clientY);
-          if (position) {
-            reorderChord(index, position.index, position.after);
+          if (!isPointInsideDisplay(touch.clientX, touch.clientY)) {
+            removeChordAt(index);
+          } else {
+            const position = updateDropMarker(touch.clientX, touch.clientY);
+            if (position) {
+              reorderChord(index, position.index, position.after);
+            }
           }
           suppressChordClickUntil = Date.now() + 500;
-          display.querySelectorAll(".chord-card").forEach(element => element.classList.remove("dragging", "drop-before", "drop-after"));
+          display.querySelectorAll(".chord-card").forEach(element => {
+            element.classList.remove("dragging", "delete-pending", "drop-before", "drop-after");
+          });
         }, { passive: true });
         card.addEventListener("touchcancel", () => {
           if (touchReorderState?.card !== card) return;
           clearTimeout(touchReorderState.timer);
           touchReorderState = null;
-          card.classList.remove("dragging", "drop-before", "drop-after");
+          card.classList.remove("dragging", "delete-pending", "drop-before", "drop-after");
         }, { passive: true });
 
         const item = document.createElement("div");
@@ -3626,6 +3648,42 @@
       });
     }
 
+    function isPointInsideDisplay(clientX, clientY) {
+      const rect = display.getBoundingClientRect();
+      return (
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+      );
+    }
+
+    function removeChordAt(index) {
+      if (isPlaying || index < 0 || index >= currentChords.length) return;
+
+      const tokens = [...currentProgressionTokens];
+      const beats = [...chordBeats];
+      const inversions = [...chordInversions];
+      tokens.splice(index, 1);
+      beats.splice(index, 1);
+      inversions.splice(index, 1);
+
+      selectedPopularId = null;
+      previewDiatonicChord = null;
+      input.value = tokens.join(" ");
+      renderProgression({ saveReorderBase: true });
+      if (currentChords.length > 0) {
+        chordBeats = beats;
+        chordInversions = inversions;
+        beatMemory = createBeatMemory(currentChords, chordBeats, chordInversions);
+        selectedChordIndex = -1;
+        renderChordNames(currentChords);
+        updateBeatDots();
+      }
+      updateButtonState();
+      updateCopyButtonState();
+    }
+
     function insertDiatonicChord(token, insertIndex = null) {
       if (isPlaying || !token) return;
 
@@ -3777,6 +3835,9 @@
       if (draggedChordIndex >= 0) {
         event.preventDefault();
         event.dataTransfer.dropEffect = "move";
+        display.querySelectorAll(".chord-card").forEach(element => {
+          element.classList.remove("delete-pending");
+        });
         updateDropMarker(event.clientX, event.clientY);
       } else if (draggedDiatonicToken) {
         event.preventDefault();
@@ -3784,6 +3845,28 @@
         display.classList.add("drag-target");
         updateDropMarker(event.clientX, event.clientY);
       }
+    });
+
+    document.addEventListener("dragover", event => {
+      if (isPlaying || draggedChordIndex < 0) return;
+      if (isPointInsideDisplay(event.clientX, event.clientY)) return;
+
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      display.querySelectorAll(".chord-card").forEach((element, i) => {
+        element.classList.remove("drop-before", "drop-after");
+        element.classList.toggle("delete-pending", i === draggedChordIndex);
+      });
+    });
+
+    document.addEventListener("drop", event => {
+      if (isPlaying || draggedChordIndex < 0) return;
+      if (isPointInsideDisplay(event.clientX, event.clientY)) return;
+
+      event.preventDefault();
+      const indexToRemove = draggedChordIndex;
+      draggedChordIndex = -1;
+      removeChordAt(indexToRemove);
     });
 
     display.addEventListener("dragleave", event => {
