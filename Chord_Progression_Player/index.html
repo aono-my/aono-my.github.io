@@ -1601,6 +1601,7 @@
         <div class="diatonic-option-group">
           <button type="button" class="diatonic-option-button" data-option-menu="maj" aria-haspopup="menu" aria-expanded="false">Maj ▾</button>
           <div class="diatonic-submenu" id="diatonicMajMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj">Maj</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7">maj7</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9">maj9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj11">maj11</button>
@@ -1781,7 +1782,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.5</div>
+      <div class="version">Ver.1.2.6</div>
     </div>
 
   </div>
@@ -4977,7 +4978,9 @@
       let token = baseEntry.name;
 
       if (suffix) {
-        if (
+        if (suffix === "maj") {
+          token = baseEntry.rootName;
+        } else if (
           suffix === "sus4" ||
           suffix === "sus2" ||
           suffix === "7sus4" ||
@@ -5082,6 +5085,7 @@
       };
       const addSuffixes = new Set(["add9", "add11", "add13"]);
       const majLabels = {
+        "maj": "Maj",
         "maj7": "maj7",
         "maj9": "maj9",
         "maj11": "maj11",
