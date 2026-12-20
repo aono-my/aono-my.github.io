@@ -333,10 +333,55 @@
       cursor: default;
     }
 
-    #progressionDisplay.drag-target {
-      outline: 2px dashed #80d8e8;
+    body.is-reordering-chord button:disabled,
+    body.is-reordering-chord input,
+    body.is-reordering-chord select {
+      pointer-events: none;
+    }
+
+    #progressionDisplay.drop-ready {
+      outline: 2px dashed #9adce8;
       outline-offset: -2px;
-      background: #eef9fc;
+      background: #f5fbfd;
+    }
+
+    #progressionDisplay.drag-target {
+      outline: 2px dashed #36b9cc;
+      outline-offset: -2px;
+      background: #e6f8fc;
+    }
+
+    .drag-delete-badge {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border: 1px solid #e06c75;
+      border-radius: 999px;
+      background: #fff5f5;
+      color: #c0392b;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(192, 57, 43, 0.16);
+      pointer-events: none;
+    }
+
+    .drag-delete-badge[hidden] {
+      display: none;
+    }
+
+    .drag-delete-badge svg {
+      width: 13px;
+      height: 13px;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.8;
     }
 
     .buttons {
@@ -1248,6 +1293,17 @@
 
   </div>
 
+  <div id="dragDeleteBadge" class="drag-delete-badge" hidden aria-hidden="true">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+      <path d="M10 11v6" />
+      <path d="M14 11v6" />
+    </svg>
+    <span>削除</span>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
 
   <script>
@@ -1330,6 +1386,7 @@
     const loopCheckbox = document.getElementById("loopCheckbox");
     const includeBassCheckbox = document.getElementById("includeBassCheckbox");
     const diatonicButtons = document.getElementById("diatonicButtons");
+    const dragDeleteBadge = document.getElementById("dragDeleteBadge");
     const display = document.getElementById("progressionDisplay");
     const copyProgressionButton = document.getElementById(
       "copyProgressionButton"
@@ -3083,11 +3140,14 @@
           event.dataTransfer.effectAllowed = "move";
           event.dataTransfer.setData("text/plain", String(index));
           draggedChordIndex = index;
+          document.body.classList.add("is-reordering-chord");
           card.classList.add("dragging");
           selectChord(index);
         });
         card.addEventListener("dragend", () => {
           draggedChordIndex = -1;
+          document.body.classList.remove("is-reordering-chord");
+          hideDeleteBadge();
           display.querySelectorAll(".chord-card").forEach(element => {
             element.classList.remove("dragging", "delete-pending", "drop-before", "drop-after");
           });
@@ -3123,9 +3183,11 @@
           event.preventDefault();
           if (isPointInsideDisplay(state.x, state.y)) {
             card.classList.remove("delete-pending");
+            hideDeleteBadge();
             updateDropMarker(state.x, state.y);
           } else {
             card.classList.add("delete-pending");
+            showDeleteBadge(state.x, state.y - 36);
             display.querySelectorAll(".chord-card").forEach(element => {
               element.classList.remove("drop-before", "drop-after");
             });
@@ -3136,6 +3198,7 @@
           if (!state || state.card !== card) return;
           clearTimeout(state.timer);
           touchReorderState = null;
+          hideDeleteBadge();
           if (!state.active) return;
           const touch = event.changedTouches[0];
           if (!isPointInsideDisplay(touch.clientX, touch.clientY)) {
@@ -3155,6 +3218,7 @@
           if (touchReorderState?.card !== card) return;
           clearTimeout(touchReorderState.timer);
           touchReorderState = null;
+          hideDeleteBadge();
           card.classList.remove("dragging", "delete-pending", "drop-before", "drop-after");
         }, { passive: true });
 
@@ -3648,6 +3712,18 @@
       });
     }
 
+    function showDeleteBadge(clientX, clientY) {
+      dragDeleteBadge.hidden = false;
+      const offsetX = Math.min(window.innerWidth - 72, Math.max(8, clientX + 12));
+      const offsetY = Math.min(window.innerHeight - 34, Math.max(8, clientY + 12));
+      dragDeleteBadge.style.left = `${offsetX}px`;
+      dragDeleteBadge.style.top = `${offsetY}px`;
+    }
+
+    function hideDeleteBadge() {
+      dragDeleteBadge.hidden = true;
+    }
+
     function isPointInsideDisplay(clientX, clientY) {
       const rect = display.getBoundingClientRect();
       return (
@@ -3758,13 +3834,14 @@
             return;
           }
           draggedDiatonicToken = entry.name;
+          display.classList.add("drop-ready");
           event.dataTransfer.effectAllowed = "copy";
           event.dataTransfer.setData("text/plain", entry.name);
         });
 
         button.addEventListener("dragend", () => {
           draggedDiatonicToken = null;
-          display.classList.remove("drag-target");
+          display.classList.remove("drop-ready", "drag-target");
           display.querySelectorAll(".chord-card").forEach(element => {
             element.classList.remove("drop-before", "drop-after");
           });
@@ -3784,7 +3861,7 @@
           state.timer = setTimeout(() => {
             if (touchReorderState !== state || isPlaying) return;
             state.active = true;
-            display.classList.add("drag-target");
+            display.classList.add("drop-ready");
           }, 400);
         }, { passive: true });
 
@@ -3799,7 +3876,15 @@
           }
           if (!state.active) return;
           event.preventDefault();
-          updateDropMarker(touch.clientX, touch.clientY);
+          if (isPointInsideDisplay(touch.clientX, touch.clientY)) {
+            display.classList.add("drag-target");
+            updateDropMarker(touch.clientX, touch.clientY);
+          } else {
+            display.classList.remove("drag-target");
+            display.querySelectorAll(".chord-card").forEach(element => {
+              element.classList.remove("drop-before", "drop-after");
+            });
+          }
         }, { passive: false });
 
         button.addEventListener("touchend", event => {
@@ -3807,7 +3892,7 @@
           if (!state || state.token !== entry.name) return;
           clearTimeout(state.timer);
           touchReorderState = null;
-          display.classList.remove("drag-target");
+          display.classList.remove("drop-ready", "drag-target");
           if (!state.active) return;
           const touch = event.changedTouches[0];
           const rect = display.getBoundingClientRect();
@@ -3835,6 +3920,7 @@
       if (draggedChordIndex >= 0) {
         event.preventDefault();
         event.dataTransfer.dropEffect = "move";
+        hideDeleteBadge();
         display.querySelectorAll(".chord-card").forEach(element => {
           element.classList.remove("delete-pending");
         });
@@ -3853,6 +3939,7 @@
 
       event.preventDefault();
       event.dataTransfer.dropEffect = "move";
+      showDeleteBadge(event.clientX, event.clientY);
       display.querySelectorAll(".chord-card").forEach((element, i) => {
         element.classList.remove("drop-before", "drop-after");
         element.classList.toggle("delete-pending", i === draggedChordIndex);
@@ -3866,6 +3953,8 @@
       event.preventDefault();
       const indexToRemove = draggedChordIndex;
       draggedChordIndex = -1;
+      document.body.classList.remove("is-reordering-chord");
+      hideDeleteBadge();
       removeChordAt(indexToRemove);
     });
 
@@ -3882,6 +3971,8 @@
         const position = updateDropMarker(event.clientX, event.clientY);
         if (position) reorderChord(draggedChordIndex, position.index, position.after);
         draggedChordIndex = -1;
+        document.body.classList.remove("is-reordering-chord");
+        hideDeleteBadge();
       } else if (draggedDiatonicToken) {
         event.preventDefault();
         const position = updateDropMarker(event.clientX, event.clientY);
@@ -3890,7 +3981,7 @@
           : currentChords.length;
         const token = draggedDiatonicToken;
         draggedDiatonicToken = null;
-        display.classList.remove("drag-target");
+        display.classList.remove("drop-ready", "drag-target");
         insertDiatonicChord(token, insertIndex);
       }
     });
