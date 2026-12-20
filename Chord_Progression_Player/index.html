@@ -3928,9 +3928,6 @@
       }
 
       previewDiatonicChord = null;
-      diatonicTabs.querySelectorAll(".diatonic-tab").forEach(button => {
-        button.disabled = editingLocked;
-      });
       diatonicButtons.querySelectorAll(".diatonic-button").forEach(button => {
         button.classList.remove("previewing");
       });
