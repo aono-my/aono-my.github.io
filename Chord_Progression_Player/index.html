@@ -614,6 +614,7 @@
     #progressionDisplay {
       display: flex;
       flex-wrap: wrap;
+      align-items: flex-start;
       gap: 8px;
       min-height: 82px;
       padding: 12px;
@@ -1236,7 +1237,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.2</div>
+      <div class="version">Ver.1.2.3</div>
     </div>
 
   </div>
@@ -3930,7 +3931,7 @@
         closeBulkBeatMenu();
       }
 
-      if (event.target.closest(".chord-card")) return;
+      if (event.target.closest(".chord-item, .chord-beat-controls")) return;
 
       display.querySelectorAll(".chord-beat-controls").forEach(controls => {
         controls.hidden = true;
