@@ -639,7 +639,7 @@
     .progression-title-col {
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: stretch;
       gap: 6px;
       flex: 0 0 auto;
     }
@@ -666,16 +666,16 @@
     .progression-copy-icons {
       display: flex;
       align-items: center;
-      gap: 6px;
-      height: 30px;
+      gap: 2px;
+      height: 26px;
     }
 
     .progression-hint-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 30px;
+      gap: 4px;
+      min-height: 26px;
     }
 
     .progression-bulk-controls {
@@ -694,8 +694,20 @@
     .progression-control-pair {
       display: flex;
       flex-direction: column;
-      align-items: center;
+      align-items: stretch;
       gap: 6px;
+    }
+
+    .progression-control-pair .bulk-beat-control {
+      width: 100%;
+    }
+
+    .progression-control-pair .bulk-beat-control > button,
+    #resetBeatsButton,
+    #resetInversionsButton,
+    #resetOctavesButton,
+    #resetReorderButton {
+      width: 100%;
     }
 
     .progression-reset-controls {
@@ -713,7 +725,8 @@
     .progression-instruction {
       display: block;
       color: #888;
-      font-size: 10.5px;
+      font-size: 10px;
+      white-space: nowrap;
       visibility: hidden;
     }
 
@@ -930,8 +943,8 @@
     #exportMidiButton {
       display: grid;
       place-items: center;
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       padding: 0;
       border: 0;
       border-radius: 5px;
@@ -960,8 +973,8 @@
 
     #copyProgressionButton svg,
     #exportMidiButton svg {
-      width: 19px;
-      height: 19px;
+      width: 17px;
+      height: 17px;
       fill: none;
       stroke: currentColor;
       stroke-linecap: round;
@@ -1266,6 +1279,15 @@
         align-items: center;
         gap: 8px;
         flex-basis: 100%;
+      }
+
+      #resetReorderButton {
+        width: auto;
+      }
+
+      .progression-heading-hint,
+      .progression-instruction {
+        white-space: normal;
       }
 
       .progression-bulk-controls {
