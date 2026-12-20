@@ -1700,7 +1700,7 @@
                 <button type="button" class="bulk-beat-option" role="menuitem" data-beat-delta="-1">全コード -1拍</button>
               </div>
             </div>
-            <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍に戻す">拍数リセット</button>
+            <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍（初期拍数）に戻す">拍数リセット</button>
           </div>
           <div class="progression-control-pair">
             <div class="bulk-beat-control" id="bulkInversionControl">
@@ -2928,6 +2928,7 @@
       }
       playButton.disabled = !hasInput || isPlaying;
       stopButton.disabled = !isPlaying;
+      resetBeatsButton.title = `全てのコードを${getDefaultBeats()}拍（初期拍数）に戻す`;
     }
 
     function normalizeNote(note) {
@@ -5657,6 +5658,11 @@
     });
 
     timeSignatureSelect.addEventListener("change", () => {
+      const { denominator } = getTimeSignatureInfo();
+      const targetQuantize = String(Math.round(1920 / denominator));
+      if (quantizeSelect.querySelector(`option[value="${targetQuantize}"]`)) {
+        quantizeSelect.value = targetQuantize;
+      }
       renderProgression({ resetBeats: true, saveReorderBase: false });
       updateButtonState();
     });
