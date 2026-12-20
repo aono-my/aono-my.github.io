@@ -1494,8 +1494,15 @@
           <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
         </div>
         <div class="diatonic-options-break" aria-hidden="true"></div>
-        <button type="button" class="diatonic-option-button" data-option-octave="-1">Oct -1</button>
-        <button type="button" class="diatonic-option-button" data-option-octave="1">Oct +1</button>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="octave" aria-haspopup="menu" aria-expanded="false">Oct ▾</button>
+          <div class="diatonic-submenu" id="diatonicOctaveMenu" role="menu" hidden>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="2">Oct +2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="1">Oct +1</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="-1">Oct -1</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="-2">Oct -2</button>
+          </div>
+        </div>
         <button type="button" class="diatonic-option-button diatonic-option-reset" data-option-reset="true" disabled>一括解除</button>
       </div>
     </div>
@@ -1602,7 +1609,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.3</div>
+      <div class="version">Ver.1.2.4</div>
     </div>
 
   </div>
@@ -4548,6 +4555,7 @@
       const susBtn = diatonicOptions.querySelector('[data-option-menu="sus"]');
       const augBtn = diatonicOptions.querySelector('[data-option-menu="aug"]');
       const bassBtn = diatonicOptions.querySelector('[data-option-menu="bass"]');
+      const octBtn = diatonicOptions.querySelector('[data-option-menu="octave"]');
       const resetBtn = diatonicOptions.querySelector('[data-option-reset="true"]');
 
       const seventhLabels = {
@@ -4638,6 +4646,15 @@
         const hasBass = selectedDiatonicBass !== "";
         bassBtn.classList.toggle("active", hasBass);
         bassBtn.textContent = hasBass ? `/${selectedDiatonicBass} ▾` : "Bass ▾";
+      }
+
+      if (octBtn) {
+        const hasOctave = selectedDiatonicOctave !== 0;
+        const octaveLabel = selectedDiatonicOctave > 0
+          ? `Oct +${selectedDiatonicOctave}`
+          : `Oct ${selectedDiatonicOctave}`;
+        octBtn.classList.toggle("active", hasOctave);
+        octBtn.textContent = hasOctave ? `${octaveLabel} ▾` : "Oct ▾";
       }
 
       const activeSet = DIATONIC_EQUIVALENT_SUFFIXES.get(selectedDiatonicSuffix) ||
@@ -4736,6 +4753,7 @@
       previewDiatonicOctave = 0;
       input.value = tokens.join(" ");
       renderProgression({ saveReorderBase: true });
+      inversions[targetIndex] = chordInversions[targetIndex] ?? 0;
       chordBeats = beats;
       chordInversions = inversions;
       chordOctaves = octaves;
@@ -5107,6 +5125,8 @@
         if (menuToggle.classList.contains("active")) {
           if (menuType === "bass") {
             selectedDiatonicBass = "";
+          } else if (menuType === "octave") {
+            selectedDiatonicOctave = 0;
           } else if (
             selectedDiatonicSuffix === "aug7" ||
             selectedDiatonicSuffix === "7#5"
