@@ -299,29 +299,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 16px;
+      gap: 10px 18px;
       margin-top: 4px;
-    }
-
-    .play-style-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-left: auto;
-    }
-
-    .play-style-row label {
-      margin: 0;
-      font-size: 13px;
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .play-style-row select {
-      width: auto;
-      padding: 5px 8px;
-      font-size: 13px;
-      border-radius: 6px;
     }
 
     .settings-checkboxes .checkbox-row {
@@ -1439,6 +1418,18 @@
         </div>
       </div>
 
+      <div class="settings-full">
+        <label for="playStyleSelect">演奏スタイル</label>
+        <select id="playStyleSelect">
+          <option value="block">通常（コード弾き）</option>
+          <option value="strum">ストラム</option>
+          <option value="arp_up">アルペジオ（上昇）</option>
+          <option value="arp_down">アルペジオ（下降）</option>
+          <option value="arp_updown">アルペジオ（往復・上昇→下降）</option>
+          <option value="arp_downup">アルペジオ（往復・下降→上昇）</option>
+        </select>
+      </div>
+
       <div class="settings-full settings-checkboxes">
         <div class="checkbox-row">
           <input type="checkbox" id="loopCheckbox" checked>
@@ -1447,17 +1438,6 @@
         <div class="checkbox-row">
           <input type="checkbox" id="includeBassCheckbox" checked>
           <label for="includeBassCheckbox">ベース音を含める</label>
-        </div>
-        <div class="play-style-row">
-          <label for="playStyleSelect">演奏スタイル</label>
-          <select id="playStyleSelect">
-            <option value="block">通常（コード弾き）</option>
-            <option value="strum">ストラム</option>
-            <option value="arp_up">アルペジオ（上昇）</option>
-            <option value="arp_down">アルペジオ（下降）</option>
-            <option value="arp_updown">アルペジオ（往復・上昇→下降）</option>
-            <option value="arp_downup">アルペジオ（往復・下降→上昇）</option>
-          </select>
         </div>
       </div>
 
