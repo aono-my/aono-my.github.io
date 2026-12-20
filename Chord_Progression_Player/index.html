@@ -1296,10 +1296,15 @@
         grid-template-columns: 1fr;
       }
 
+      .diatonic-options-break {
+        display: none;
+      }
+
       .progression-title-col {
         order: 1;
         flex-direction: row;
         align-items: center;
+        justify-content: space-between;
         gap: 8px;
         flex-basis: 100%;
       }
@@ -1308,18 +1313,39 @@
         width: auto;
       }
 
-      .progression-heading-hint,
-      .progression-instruction {
-        white-space: normal;
-      }
-
       .progression-bulk-controls {
         order: 2;
         flex-basis: 100%;
+        gap: 4px;
       }
 
-      .mobile-line-break {
-        display: inline;
+      #bulkBeatButton,
+      #bulkInversionButton,
+      #bulkOctaveButton,
+      #resetBeatsButton,
+      #resetInversionsButton,
+      #resetOctavesButton {
+        font-size: 10.5px;
+        padding: 0 5px;
+      }
+
+      .progression-hint-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 4px;
+      }
+
+      .progression-heading-copy {
+        flex: none;
+      }
+
+      .progression-heading-hint,
+      .progression-instruction {
+        font-size: 9.8px;
+      }
+
+      .progression-copy-controls {
+        align-self: flex-end;
       }
     }
 
@@ -1330,6 +1356,11 @@
 
       .container {
         padding: 16px;
+      }
+
+      .progression-heading-hint,
+      .progression-instruction {
+        font-size: 9px;
       }
     }
   </style>
