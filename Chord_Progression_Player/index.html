@@ -1416,7 +1416,7 @@
       </div>
       <div class="diatonic-buttons" id="diatonicButtons"></div>
       <div class="diatonic-options" id="diatonicOptions">
-        <button type="button" class="diatonic-option-button active" data-option-reset="true">一括解除</button>
+        <button type="button" class="diatonic-option-button" data-option-reset="true" disabled>一括解除</button>
         <div class="diatonic-option-group">
           <button type="button" class="diatonic-option-button" data-option-menu="seventh" aria-haspopup="menu" aria-expanded="false">7th ▾</button>
           <div class="diatonic-submenu" id="diatonicSeventhMenu" role="menu" hidden>
@@ -1514,24 +1514,6 @@
               <div class="bulk-beat-divider" role="separator"></div>
               <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
               <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="progression-reset-row">
-        <div class="progression-reset-controls" id="progressionResetControls">
-          <div class="bulk-beat-control" id="bulkInversionControl">
-            <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
-              title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
-            <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="0">基本形 (0)</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">転回 +1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">転回 +2</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">転回 -1</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
             </div>
           </div>
         </div>
@@ -2458,6 +2440,7 @@
       diatonicOptions.querySelectorAll(".diatonic-option-button").forEach(button => {
         button.disabled = editingLocked;
       });
+      updateDiatonicOptionStates();
       if (editingLocked) {
         closeDiatonicSubmenus();
       }
@@ -4428,13 +4411,13 @@
       const dimSuffixes = new Set(["dim", "dim7", "m7b5"]);
       const susSuffixes = new Set(["sus4", "sus2"]);
 
+      const hasAnyOption =
+        selectedDiatonicSuffix !== "" ||
+        selectedDiatonicBass !== "" ||
+        selectedDiatonicOctave !== 0;
+
       if (resetBtn) {
-        resetBtn.classList.toggle(
-          "active",
-          selectedDiatonicSuffix === "" &&
-          selectedDiatonicBass === "" &&
-          selectedDiatonicOctave === 0
-        );
+        resetBtn.disabled = isPlaying || !hasAnyOption;
       }
 
       if (seventhBtn) {
@@ -4900,52 +4883,6 @@
 
     includeBassCheckbox.addEventListener("change", () => {
       renderDetailDisplay();
-
-      if (!isPlaying) {
-        loadInstruments().then(() => {
-          if (!isPlaying && currentChords[index]) {
-            stopActiveSources();
-            playChord(
-              currentChords[index],
-              0.9,
-              chordInversions[index] || 0,
-              chordOctaves[index] || 0
-            );
-          }
-        });
-      }
-    }
-
-    function adjustChordOctave(index, delta) {
-      if (isPlaying) return;
-      if (index < 0 || index >= currentChords.length) return;
-
-      const currentOctave = chordOctaves[index] || 0;
-      const nextOctave = Math.max(-2, Math.min(2, currentOctave + delta));
-      if (nextOctave === currentOctave) return;
-
-      chordOctaves[index] = nextOctave;
-      beatMemory = createBeatMemory(
-        currentChords,
-        chordBeats,
-        chordInversions,
-        chordOctaves
-      );
-
-      renderChordNames(currentChords);
-      updateBeatDots();
-      updateCopyButtonState();
-      loadInstruments().then(() => {
-        if (!isPlaying && currentChords[index]) {
-          stopActiveSources();
-          playChord(
-            currentChords[index],
-            0.85,
-            chordInversions[index] || 0,
-            nextOctave
-          );
-        }
-      });
     });
 
     /*
@@ -4954,52 +4891,6 @@
 
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
-
-      if (!isPlaying) {
-        loadInstruments().then(() => {
-          if (!isPlaying && currentChords[index]) {
-            stopActiveSources();
-            playChord(
-              currentChords[index],
-              0.9,
-              chordInversions[index] || 0,
-              chordOctaves[index] || 0
-            );
-          }
-        });
-      }
-    }
-
-    function adjustChordOctave(index, delta) {
-      if (isPlaying) return;
-      if (index < 0 || index >= currentChords.length) return;
-
-      const currentOctave = chordOctaves[index] || 0;
-      const nextOctave = Math.max(-2, Math.min(2, currentOctave + delta));
-      if (nextOctave === currentOctave) return;
-
-      chordOctaves[index] = nextOctave;
-      beatMemory = createBeatMemory(
-        currentChords,
-        chordBeats,
-        chordInversions,
-        chordOctaves
-      );
-
-      renderChordNames(currentChords);
-      updateBeatDots();
-      updateCopyButtonState();
-      loadInstruments().then(() => {
-        if (!isPlaying && currentChords[index]) {
-          stopActiveSources();
-          playChord(
-            currentChords[index],
-            0.85,
-            chordInversions[index] || 0,
-            nextOctave
-          );
-        }
-      });
     });
 
     timeSignatureSelect.addEventListener("change", () => {
