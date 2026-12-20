@@ -4419,14 +4419,6 @@
       const spelling = keyNote.includes("b") || keyNote === "F" ? "flat" : "sharp";
       diatonicBassMenu.innerHTML = "";
 
-      const clearBtn = document.createElement("button");
-      clearBtn.type = "button";
-      clearBtn.className = "diatonic-submenu-item";
-      clearBtn.setAttribute("role", "menuitem");
-      clearBtn.dataset.bassNote = "";
-      clearBtn.textContent = "ベース解除";
-      diatonicBassMenu.appendChild(clearBtn);
-
       for (let note = 0; note < 12; note++) {
         const noteName = getNoteName(note, spelling);
         const btn = document.createElement("button");
@@ -5011,6 +5003,32 @@
 
       const menuToggle = event.target.closest("[data-option-menu]");
       if (menuToggle) {
+        const menuType = menuToggle.dataset.optionMenu;
+        if (menuToggle.classList.contains("active")) {
+          if (menuType === "bass") {
+            selectedDiatonicBass = "";
+          } else if (
+            selectedDiatonicSuffix === "aug7" ||
+            selectedDiatonicSuffix === "7#5"
+          ) {
+            selectedDiatonicSuffix = menuType === "aug" ? "7" : "aug";
+          } else if (
+            selectedDiatonicSuffix === "augMaj7" ||
+            selectedDiatonicSuffix === "maj7#5"
+          ) {
+            selectedDiatonicSuffix = menuType === "aug" ? "maj7" : "aug";
+          } else if (selectedDiatonicSuffix === "7sus4") {
+            selectedDiatonicSuffix = menuType === "sus" ? "7" : "sus4";
+          } else if (selectedDiatonicSuffix === "9sus4") {
+            selectedDiatonicSuffix = menuType === "sus" ? "9" : "sus4";
+          } else {
+            selectedDiatonicSuffix = "";
+          }
+          closeDiatonicSubmenus();
+          renderDiatonicButtons({ triggerPreview: true });
+          return;
+        }
+
         const targetMenu = menuToggle
           .closest(".diatonic-option-group")
           ?.querySelector(".diatonic-submenu");
