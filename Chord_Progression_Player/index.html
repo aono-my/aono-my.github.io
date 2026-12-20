@@ -146,8 +146,8 @@
       color: #888;
     }
 
-    .settings-bpm-time > div,
-    .settings-quantize-instrument > div {
+    .settings-bpm-time>div,
+    .settings-quantize-instrument>div {
       min-width: 0;
     }
 
@@ -1075,10 +1075,14 @@
             <input id="bpmInput" type="number" min="20" max="360" step="any" value="120">
             <div class="bpm-spin-buttons">
               <button type="button" id="bpmUpButton" aria-label="BPMを1上げる" title="BPMを1上げる">
-                <svg viewBox="0 0 8 5" aria-hidden="true"><path d="M4 0L8 5H0Z" /></svg>
+                <svg viewBox="0 0 8 5" aria-hidden="true">
+                  <path d="M4 0L8 5H0Z" />
+                </svg>
               </button>
               <button type="button" id="bpmDownButton" aria-label="BPMを1下げる" title="BPMを1下げる">
-                <svg viewBox="0 0 8 5" aria-hidden="true"><path d="M0 0H8L4 5Z" /></svg>
+                <svg viewBox="0 0 8 5" aria-hidden="true">
+                  <path d="M0 0H8L4 5Z" />
+                </svg>
               </button>
             </div>
           </div>
@@ -1169,8 +1173,7 @@
         <h2>コード進行</h2>
         <div class="progression-reset-controls" id="progressionResetControls">
           <div class="bulk-beat-control" id="bulkBeatControl">
-            <button type="button" id="bulkBeatButton" disabled
-              aria-haspopup="menu" aria-expanded="false"
+            <button type="button" id="bulkBeatButton" disabled aria-haspopup="menu" aria-expanded="false"
               title="全コードの拍数をまとめて変更">拍数一括変更 ▾</button>
             <div class="bulk-beat-menu" id="bulkBeatMenu" role="menu" hidden>
               <button type="button" class="bulk-beat-option" role="menuitem" data-beat-set="2">全コード 2拍</button>
@@ -1233,7 +1236,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.1</div>
+      <div class="version">Ver.1.2.2</div>
     </div>
 
   </div>
