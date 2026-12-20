@@ -1521,25 +1521,16 @@
             <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
               title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
             <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="0">基本形 (0)</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="1">転回 +1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="2">転回 +2</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-set="-1">転回 -1</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">+1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">-1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="1">全コード 転回 +1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-inv-delta="-1">全コード 転回 -1</button>
             </div>
           </div>
           <div class="bulk-beat-control" id="bulkOctaveControl">
             <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
-              title="全コードのオクターブをまとめて変更">オクターブ ▾</button>
+              title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
             <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="0">標準 (0)</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">Oct +1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">Oct -1</button>
-              <div class="bulk-beat-divider" role="separator"></div>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">+1</button>
-              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">-1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">全コード Oct +1</button>
+              <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">全コード Oct -1</button>
             </div>
           </div>
         </div>
@@ -2233,8 +2224,9 @@
     }
 
     async function copyDisplayedProgression() {
-      const chordNames = currentChords
-        .map(chord => chord.name || NOTE_NAMES[chord.root]);
+      const chordNames = currentChords.map((chord, index) =>
+        getDisplayChordName(chord, chordInversions[index] || 0)
+      );
 
       if (chordNames.length === 0) return;
 
@@ -2404,7 +2396,12 @@
       const key = (keySelect.value || "C").replace(/[\\/:*?"<>|\s]+/g, "");
       const timeSig = (timeSignatureSelect.value || "4/4").replace("/", "-");
       const chordNames = currentChords
-        .map(chord => (chord.name || NOTE_NAMES[chord.root]).replace(/[\\/:*?"<>|\s]+/g, ""))
+        .map((chord, index) =>
+          getDisplayChordName(chord, chordInversions[index] || 0).replace(
+            /[\\/:*?"<>|\s]+/g,
+            ""
+          )
+        )
         .filter(Boolean);
       const chordPart = chordNames.slice(0, 6).join("-") || "progression";
       const suffix = chordNames.length > 6 ? "-etc" : "";
@@ -2633,25 +2630,30 @@
 
       const intervals = buildIntervals(parsedRoot.suffix);
       let bass = parsedRoot.root;
+      const canonicalRootPart = slashParts[0].replace(
+        /^([A-Ga-g])/,
+        ch => ch.toUpperCase()
+      );
+      let canonicalName = canonicalRootPart;
 
       if (slashParts.length === 2) {
         const bassName = slashParts[1].match(/^([A-Ga-g])([#b]?)$/);
 
         if (!bassName) return null;
 
-        bass = normalizeNote(
-          bassName[1].toUpperCase() + bassName[2]
-        );
+        const normalizedBassName = bassName[1].toUpperCase() + bassName[2];
+        bass = normalizeNote(normalizedBassName);
 
         if (bass === null) return null;
+        canonicalName += "/" + normalizedBassName;
       }
 
       return {
         root: parsedRoot.root,
         bass,
         intervals,
-        spelling: token.includes("b") ? "flat" : "sharp",
-        name: token
+        spelling: canonicalName.includes("b") ? "flat" : "sharp",
+        name: canonicalName
       };
     }
 
@@ -3049,6 +3051,26 @@
       }
 
       return result.sort((a, b) => a - b);
+    }
+
+    function getDisplayChordName(chord, inversion = 0) {
+      const baseName = chord.name || NOTE_NAMES[chord.root];
+      if (inversion === 0) return baseName;
+
+      const voicedIntervals = getInvertedIntervals(chord.intervals, inversion);
+      if (voicedIntervals.length === 0) return baseName;
+
+      const lowestNote = ((chord.root + voicedIntervals[0]) % 12 + 12) % 12;
+      const lowestName = getNoteName(lowestNote, chord.spelling || "sharp");
+      const chordRootPart = baseName.split("/")[0];
+
+      if (baseName.includes("/") && includeBassCheckbox.checked) {
+        return baseName;
+      }
+
+      return lowestNote === chord.root
+        ? chordRootPart
+        : `${chordRootPart}/${lowestName}`;
     }
 
     function getChordMidiNotes(chord, inversion = 0, octave = 0) {
@@ -3851,7 +3873,11 @@
 
         const item = document.createElement("div");
         item.className = "chord-item";
-        item.textContent = chord.name || NOTE_NAMES[chord.root];
+        const displayName = getDisplayChordName(
+          chord,
+          chordInversions[index] || 0
+        );
+        item.textContent = displayName;
         const octave = chordOctaves[index] || 0;
         if (octave !== 0) {
           const octBadge = document.createElement("span");
@@ -3863,7 +3889,7 @@
         item.setAttribute("role", "button");
         item.setAttribute(
           "aria-label",
-          chord.name + " の構成音を表示"
+          displayName + " の構成音を表示"
         );
 
         item.classList.toggle("active", index === selectedChordIndex);
