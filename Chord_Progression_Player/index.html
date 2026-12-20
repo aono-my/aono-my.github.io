@@ -126,10 +126,17 @@
       margin-top: 20px;
     }
 
-    .settings-bpm-instrument {
+    .settings-bpm-time {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: minmax(112px, 128px) 1fr;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .settings-quantize-instrument {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(130px, 160px) 1fr;
       gap: 14px;
     }
 
@@ -139,7 +146,8 @@
       color: #888;
     }
 
-    .settings-bpm-instrument > div {
+    .settings-bpm-time > div,
+    .settings-quantize-instrument > div {
       min-width: 0;
     }
 
@@ -816,7 +824,7 @@
     }
 
     @media (max-width: 560px) {
-      .settings-bpm-instrument {
+      .settings-quantize-instrument {
         grid-template-columns: 1fr;
       }
 
@@ -964,7 +972,7 @@
         </select>
       </div>
 
-      <div class="settings-bpm-instrument">
+      <div class="settings-bpm-time">
         <div>
           <label for="bpmInput">BPM <span class="bpm-range">(20〜360)</span></label>
           <div class="bpm-control">
@@ -978,6 +986,47 @@
               </button>
             </div>
           </div>
+        </div>
+
+        <div>
+          <label for="timeSignatureSelect">拍子</label>
+          <select id="timeSignatureSelect">
+            <option value="4/4" selected>4/4</option>
+            <option value="3/4">3/4</option>
+            <option value="2/4">2/4</option>
+            <option value="6/8">6/8</option>
+            <option value="5/4">5/4</option>
+            <option value="7/8">7/8</option>
+            <option value="12/8">12/8</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-quantize-instrument">
+        <div>
+          <label for="quantizeSelect">拍の単位</label>
+          <select id="quantizeSelect" title="1拍（●1個）あたりの音価・クオンタイズ値">
+            <option value="1920">1/1</option>
+            <option value="960">1/2</option>
+            <option value="480" selected>1/4</option>
+            <option value="240">1/8</option>
+            <option value="120">1/16</option>
+            <option value="60">1/32</option>
+            <option value="30">1/64</option>
+            <option value="15">1/128</option>
+            <option value="640">1/2 3連符</option>
+            <option value="320">1/4 3連符</option>
+            <option value="160">1/8 3連符</option>
+            <option value="80">1/16 3連符</option>
+            <option value="40">1/32 3連符</option>
+            <option value="20">1/64 3連符</option>
+            <option value="1440">1/2 付点</option>
+            <option value="720">1/4 付点</option>
+            <option value="360">1/8 付点</option>
+            <option value="180">1/16 付点</option>
+            <option value="90">1/32 付点</option>
+            <option value="45">1/64 付点</option>
+          </select>
         </div>
 
         <div>
@@ -1156,6 +1205,8 @@
     const bpmInput = document.getElementById("bpmInput");
     const bpmUpButton = document.getElementById("bpmUpButton");
     const bpmDownButton = document.getElementById("bpmDownButton");
+    const timeSignatureSelect = document.getElementById("timeSignatureSelect");
+    const quantizeSelect = document.getElementById("quantizeSelect");
     const instrumentSelect = document.getElementById("instrumentSelect");
     const loopCheckbox = document.getElementById("loopCheckbox");
     const display = document.getElementById("progressionDisplay");
@@ -1296,14 +1347,33 @@
       errorMessage.textContent = "";
     }
 
+    function getTimeSignatureInfo() {
+      const [numRaw, denRaw] = (timeSignatureSelect.value || "4/4").split("/");
+      const numerator = Math.max(1, Math.min(16, Number(numRaw) || 4));
+      const denominator = Number(denRaw) || 4;
+      const denominatorPower = Math.max(0, Math.round(Math.log2(denominator)));
+
+      return { numerator, denominator, denominatorPower };
+    }
+
+    function getDefaultBeats() {
+      return getTimeSignatureInfo().numerator;
+    }
+
+    function getQuantizeTicks() {
+      return Number(quantizeSelect.value) || 480;
+    }
+
     function createBeatMemory(chords, beats) {
+      const defaultBeats = getDefaultBeats();
       return chords.map((chord, index) => ({
         name: chord.name || NOTE_NAMES[chord.root],
-        beats: beats[index] || 4
+        beats: beats[index] || defaultBeats
       }));
     }
 
     function matchBeatCounts(chords, savedBeats) {
+      const defaultBeats = getDefaultBeats();
       const availableBeats = new Map();
 
       savedBeats.forEach(entry => {
@@ -1317,12 +1387,13 @@
       return chords.map(chord => {
         const name = chord.name || NOTE_NAMES[chord.root];
         const matches = availableBeats.get(name);
-        return matches?.length ? matches.shift() : 4;
+        return matches?.length ? matches.shift() : defaultBeats;
       });
     }
 
     function hasModifiedChordBeats() {
-      return chordBeats.some(beats => beats !== 4);
+      const defaultBeats = getDefaultBeats();
+      return chordBeats.some(beats => beats !== defaultBeats);
     }
 
     function hasReorderedProgression() {
@@ -1356,6 +1427,7 @@
       }
       resetBeatsButton.disabled =
         !hasDisplayedChords || isPlaying || !hasModifiedChordBeats();
+      resetBeatsButton.title = `全てのコードを${getDefaultBeats()}拍に戻す`;
       resetReorderButton.disabled =
         !hasDisplayedChords || isPlaying || !hasReorderedProgression();
       progressionHint.classList.toggle("visible", hasDisplayedChords);
@@ -1411,7 +1483,8 @@
         return;
       }
 
-      chordBeats = currentChords.map(() => 4);
+      const defaultBeats = getDefaultBeats();
+      chordBeats = currentChords.map(() => defaultBeats);
       beatMemory = createBeatMemory(currentChords, chordBeats);
       playbackProgress = currentChords.map(() => 0);
       renderChordNames(currentChords);
@@ -1490,14 +1563,22 @@
       acoustic_guitar_steel: 25
     };
 
-    function buildMidiFile(chords, beats, bpm, program = 0) {
+    function buildMidiFile(
+      chords,
+      beats,
+      bpm,
+      program = 0,
+      quantizeTicks = 480,
+      timeSignature = { numerator: 4, denominatorPower: 2 }
+    ) {
       const ticksPerBeat = 480;
+      const defaultBeats = timeSignature.numerator || 4;
       const microsecondsPerBeat = Math.round(60000000 / bpm);
       const trackEvents = [];
       let chordStartTick = 0;
 
       chords.forEach((chord, chordIndex) => {
-        const chordDuration = (beats[chordIndex] || 4) * ticksPerBeat;
+        const chordDuration = (beats[chordIndex] || defaultBeats) * quantizeTicks;
         const chordEndTick = chordStartTick + chordDuration;
 
         getChordMidiNotes(chord).forEach(note => {
@@ -1526,7 +1607,10 @@
         (microsecondsPerBeat >> 16) & 0xff,
         (microsecondsPerBeat >> 8) & 0xff,
         microsecondsPerBeat & 0xff,
-        0x00, 0xff, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08,
+        0x00, 0xff, 0x58, 0x04,
+        timeSignature.numerator & 0xff,
+        timeSignature.denominatorPower & 0xff,
+        0x18, 0x08,
         0x00, 0xc0, program & 0x7f
       ];
       let previousTick = 0;
@@ -1599,11 +1683,15 @@
       try {
         const bpm = normalizeBpmInput();
         const program = MIDI_PROGRAMS[instrumentSelect.value] ?? 0;
+        const quantizeTicks = getQuantizeTicks();
+        const timeSignature = getTimeSignatureInfo();
         const midiData = buildMidiFile(
           currentChords,
           chordBeats,
           bpm,
-          program
+          program,
+          quantizeTicks,
+          timeSignature
         );
         const midiBlob = new Blob([midiData], { type: "audio/midi" });
         const downloadUrl = URL.createObjectURL(midiBlob);
@@ -1626,6 +1714,8 @@
       keySelect.disabled = editingLocked;
       scaleSelect.disabled = editingLocked;
       bpmInput.disabled = editingLocked;
+      timeSignatureSelect.disabled = editingLocked;
+      quantizeSelect.disabled = editingLocked;
       updateBpmSpinButtons();
       popularButtons.forEach(button => {
         button.disabled = editingLocked;
@@ -2903,10 +2993,11 @@
           reorderBaseTokens = [...currentProgressionTokens];
           reorderBasePopularId = selectedPopularId;
         }
+        const defaultBeats = getDefaultBeats();
         chordBeats = resetBeats
-          ? chords.map(() => 4)
+          ? chords.map(() => defaultBeats)
           : preserveAllBeats
-            ? chords.map((_, index) => beatMemory[index]?.beats || 4)
+            ? chords.map((_, index) => beatMemory[index]?.beats || defaultBeats)
             : matchBeatCounts(chords, beatMemory);
         beatMemory = createBeatMemory(chords, chordBeats);
         playbackProgress = chords.map(() => 0);
@@ -3088,13 +3179,14 @@
 
       const bpm = normalizeBpmInput();
 
-      const beatDuration = 60 / bpm;
+      const beatDuration = (60 / bpm) * (getQuantizeTicks() / 480);
+      const defaultBeats = getDefaultBeats();
       const playbackChords = chords.map(chord => ({
         ...chord,
         intervals: [...chord.intervals]
       }));
       const playbackBeats = playbackChords.map((_, index) =>
-        chordBeats[index] || 4
+        chordBeats[index] || defaultBeats
       );
 
       isPlaying = true;
@@ -3311,6 +3403,11 @@
 
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
+    });
+
+    timeSignatureSelect.addEventListener("change", () => {
+      renderProgression({ resetBeats: true, saveReorderBase: false });
+      updateButtonState();
     });
 
     bpmInput.addEventListener("input", updateBpmSpinButtons);
