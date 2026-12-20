@@ -1169,19 +1169,19 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 2px;
     }
 
     .chord-beat-controls button {
       flex: 0 0 auto;
-      width: 24px;
-      height: 22px;
+      width: 19px;
+      height: 20px;
       padding: 0;
       border: 1px solid #d8d8d8;
       border-radius: 5px;
       background: #fff;
       color: #555;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       line-height: 1;
     }
@@ -1192,9 +1192,9 @@
     }
 
     .chord-beat-count {
-      min-width: 34px;
+      min-width: 28px;
       color: #555;
-      font-size: 11px;
+      font-size: 10.5px;
       text-align: center;
       white-space: nowrap;
     }
@@ -3084,15 +3084,17 @@
         isMinor = true;
         isMajorSeventh = true;
         suffix = suffix.replace(/^m(?:maj|M)/, "");
-      } else if (/^maj/i.test(suffix)) {
+      } else if (/^(?:maj)+(?=(?:7|9|11|13))/i.test(suffix)) {
         isMajorSeventh = true;
+        suffix = suffix.replace(/^(?:maj)+/i, "");
+      } else if (/^maj/i.test(suffix)) {
         suffix = suffix.replace(/^maj/i, "");
       } else if (/^M(?=\d)/.test(suffix)) {
         isMajorSeventh = true;
         suffix = suffix.replace(/^M/, "");
-      } else if (!isDiminished && !isAugmented && /^m(?!aj)/i.test(suffix)) {
+      } else if (!isDiminished && !isAugmented && /^(?:min|m(?!aj))/i.test(suffix)) {
         isMinor = true;
-        suffix = suffix.replace(/^m/i, "");
+        suffix = suffix.replace(/^(?:min|m)/i, "");
       }
 
       if (isMinor && !isDiminished && intervals[2] !== 6) {
@@ -3161,30 +3163,71 @@
         intervals.push(changed);
       }
 
+      const cleanSuffix = suffix.replace(/[#b](5|9|11|13)/g, "");
+      const extraTensions = cleanSuffix.match(/(?:9|11|13)/g) || [];
+      for (const t of extraTensions) {
+        const num = Number(t);
+        intervals.push(num === 9 ? 14 : num === 11 ? 17 : 21);
+      }
+
       return [...new Set(intervals)].sort((a, b) => a - b);
     }
 
     function parseChordName(token) {
       const slashParts = token.split("/");
-
-      if (slashParts.length > 2) return null;
-
       const parsedRoot = parseRoot(slashParts[0]);
 
       if (!parsedRoot) return null;
 
-      const intervals = buildIntervals(parsedRoot.suffix);
+      const tensionPartPattern = /^(?:j7|maj7|[#b]?(?:5|9|11|13)|7|6|add(?:9|11|13))$/i;
+      const bassPattern = /^([A-Ga-g])([#b]?)$/;
+
+      let tensionParts = [];
+      let bassPart = null;
+
+      if (slashParts.length === 2) {
+        if (bassPattern.test(slashParts[1])) {
+          bassPart = slashParts[1];
+        } else if (tensionPartPattern.test(slashParts[1])) {
+          tensionParts = [slashParts[1]];
+        } else {
+          return null;
+        }
+      } else if (slashParts.length > 2) {
+        const lastPart = slashParts[slashParts.length - 1];
+        const hasBass = bassPattern.test(lastPart);
+        const middleParts = hasBass
+          ? slashParts.slice(1, -1)
+          : slashParts.slice(1);
+        if (hasBass) {
+          bassPart = lastPart;
+        }
+        if (
+          middleParts.length === 0 ||
+          !middleParts.every(part => tensionPartPattern.test(part))
+        ) {
+          return null;
+        }
+        tensionParts = middleParts;
+      }
+
+      const normalizedTensions = tensionParts
+        .map(part => (/^j7$/i.test(part) ? "maj7" : part))
+        .join("");
+      const intervals = buildIntervals(parsedRoot.suffix + normalizedTensions);
       let bass = parsedRoot.root;
       const canonicalRootPart = slashParts[0].replace(
         /^([A-Ga-g])/,
         ch => ch.toUpperCase()
       );
-      let canonicalName = canonicalRootPart;
+      let canonicalName = tensionParts.length > 0
+        ? `${canonicalRootPart}/${tensionParts.join("/")}`
+        : canonicalRootPart;
 
       let inferredInversion = 0;
 
-      if (slashParts.length === 2) {
-        const bassName = slashParts[1].match(/^([A-Ga-g])([#b]?)$/);
+      if (bassPart) {
+        const bassName = bassPart.match(bassPattern);
 
         if (!bassName) return null;
 
@@ -3215,7 +3258,7 @@
         root: parsedRoot.root,
         bass,
         intervals,
-        spelling: (canonicalRootPart + (slashParts[1] || "")).includes("b")
+        spelling: (canonicalRootPart + (bassPart || "")).includes("b")
           ? "flat"
           : "sharp",
         name: canonicalName,
@@ -3674,7 +3717,7 @@
 
       const lowestNote = ((chord.root + voicedIntervals[0]) % 12 + 12) % 12;
       const lowestName = getNoteName(lowestNote, chord.spelling || "sharp");
-      const chordRootPart = baseName.split("/")[0];
+      const chordRootPart = baseName.replace(/\/[A-G][#b]?$/, "");
 
       if (baseName.includes("/") && includeBassCheckbox.checked) {
         return baseName;
