@@ -129,8 +129,14 @@
     .settings-bpm-instrument {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: minmax(84px, 104px) 1fr;
+      grid-template-columns: minmax(112px, 128px) 1fr;
       gap: 14px;
+    }
+
+    .bpm-range {
+      font-size: 11px;
+      font-weight: 400;
+      color: #888;
     }
 
     .settings-bpm-instrument > div {
@@ -884,7 +890,7 @@
 
       <div class="settings-bpm-instrument">
         <div>
-          <label for="bpmInput">BPM</label>
+          <label for="bpmInput">BPM <span class="bpm-range">(20〜360)</span></label>
           <input id="bpmInput" type="number" min="20" max="360" value="120">
         </div>
 
@@ -1466,14 +1472,22 @@
       return concatByteArrays(headerChunk, trackChunk);
     }
 
+    function normalizeBpmInput() {
+      const raw = bpmInput.value.trim();
+      const parsed = Number(raw);
+      const clamped = raw !== "" && Number.isFinite(parsed)
+        ? Math.max(20, Math.min(360, Math.round(parsed)))
+        : 120;
+
+      bpmInput.value = String(clamped);
+      return clamped;
+    }
+
     function downloadMidiFile() {
       if (isPlaying || currentChords.length === 0) return;
 
       try {
-        const bpm = Math.max(
-          20,
-          Math.min(360, Number(bpmInput.value) || 120)
-        );
+        const bpm = normalizeBpmInput();
         const program = MIDI_PROGRAMS[instrumentSelect.value] ?? 0;
         const midiData = buildMidiFile(
           currentChords,
@@ -2961,10 +2975,7 @@
         return;
       }
 
-      const bpm = Math.max(
-        20,
-        Math.min(360, Number(bpmInput.value) || 120)
-      );
+      const bpm = normalizeBpmInput();
 
       const beatDuration = 60 / bpm;
       const playbackChords = chords.map(chord => ({
@@ -3190,6 +3201,9 @@
     instrumentSelect.addEventListener("change", () => {
       renderDetailDisplay();
     });
+
+    bpmInput.addEventListener("change", normalizeBpmInput);
+    bpmInput.addEventListener("blur", normalizeBpmInput);
 
     copyProgressionButton.addEventListener(
       "click",
