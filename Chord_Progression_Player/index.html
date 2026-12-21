@@ -6049,25 +6049,50 @@
 
       const romanBase = parseRomanBase(normalized);
       if (romanBase) {
-        const romanPrefix = normalized.slice(
+        const rawRoman = normalized.slice(
           0,
           normalized.length - romanBase.suffix.length
         );
-        return buildSuffixSuggestions(
+        const canonicalBase = ["I", "II", "III", "IV", "V", "VI", "VII"][romanBase.degree - 1];
+        const romanPrefix = romanBase.isLower
+          ? canonicalBase.toLowerCase()
+          : canonicalBase;
+        const nextSuggestions = buildSuffixSuggestions(
           romanPrefix,
           romanBase.suffix,
           romanBase.isLower
         );
+        if (rawRoman !== romanPrefix) {
+          return [`${romanPrefix}${romanBase.suffix}`, ...nextSuggestions].slice(0, 3);
+        }
+        return nextSuggestions;
       }
 
       const arabicMatch = normalized.match(/^([1-7])(.*)$/);
       if (arabicMatch) {
         const degree = Number(arabicMatch[1]);
+        const suffix = arabicMatch[2];
         const triad = getScaleDegreeTriad(degree);
         const isMinorDegree = triad[1] === 3;
+        const root = getRomanRoot(degree);
+        const keyNote = keySelect.value;
+        const spelling = keyNote.includes("b") || keyNote === "F" ? "flat" : "sharp";
+        const chordRootName = getNoteName(root, spelling);
+        const triadSuffix = getTriadNameSuffix(triad);
+
+        if (suffix === "") {
+          const baseChord = chordRootName + triadSuffix;
+          const extras = buildSuffixSuggestions(
+            chordRootName,
+            triadSuffix,
+            isMinorDegree
+          );
+          return [baseChord, ...extras.filter(c => c !== baseChord)].slice(0, 3);
+        }
+
         return buildSuffixSuggestions(
-          arabicMatch[1],
-          arabicMatch[2],
+          chordRootName,
+          suffix,
           isMinorDegree
         );
       }
