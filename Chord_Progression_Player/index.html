@@ -116,10 +116,10 @@
 
     .popular-button {
       flex: 0 0 auto;
-      padding: 5px 9px;
-      border: 1px solid #ccc;
-      border-radius: 999px;
-      background: #fff;
+      padding: 5px 10px;
+      border: 1px solid #d8dce0;
+      border-radius: 6px;
+      background: #f4f5f7;
       color: #444;
       font-size: 11px;
       font-weight: 500;
@@ -128,6 +128,11 @@
         background 0.15s ease,
         border-color 0.15s ease,
         box-shadow 0.15s ease;
+    }
+
+    .popular-button:hover:not(:disabled):not(.active) {
+      background: #eceef1;
+      border-color: #c6cbd0;
     }
 
     .popular-button:active {
@@ -388,35 +393,43 @@
       flex: 0 0 auto;
       min-width: 46px;
       padding: 8px 14px;
-      border: 1px solid #ccc;
-      border-radius: 999px;
+      border: 1px solid #d0d0d0;
+      border-bottom: 2px solid #b8b8b8;
+      border-radius: 8px;
       background: #fff;
       color: #333;
       font-size: 14px;
       font-weight: 600;
       text-align: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
       cursor: grab;
       user-select: none;
       transition:
         background 0.15s ease,
-        border-color 0.15s ease;
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
     }
 
     .diatonic-button:hover:not(:disabled):not(.previewing) {
-      border-color: #b5b5b5;
+      border-color: #b0b0b0;
+      border-bottom-color: #9e9e9e;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.09);
     }
 
     .diatonic-button.previewing,
     .diatonic-button.previewing:hover:not(:disabled) {
       background: #e6f8fc;
       border-color: #80d8e8;
+      border-bottom-color: #5bbcd0;
       color: #16434c;
     }
 
     .diatonic-button:disabled {
       background: #f7f7f7;
       border-color: #e4e4e4;
+      border-bottom-width: 1px;
       color: #aaa;
+      box-shadow: none;
       cursor: default;
     }
 
@@ -433,21 +446,12 @@
       height: 0;
     }
 
-    .diatonic-option-reset {
-      margin-left: auto;
-    }
-
-    .diatonic-option-group {
-      position: relative;
-      flex: 0 0 auto;
-    }
-
     .diatonic-option-button {
       flex: 0 0 auto;
       padding: 4px 8px;
       border: 1px solid #d4d4d4;
       border-radius: 6px;
-      background: #fafafa;
+      background: #fff;
       color: #555;
       font: inherit;
       font-size: 11px;
@@ -458,6 +462,17 @@
         background 0.15s ease,
         border-color 0.15s ease,
         color 0.15s ease;
+    }
+
+    .diatonic-option-reset {
+      margin-left: auto;
+      background: #f4f5f7;
+      border-color: #d8dce0;
+    }
+
+    .diatonic-option-reset:hover:not(:disabled) {
+      background: #eceef1;
+      border-color: #c6cbd0;
     }
 
     .diatonic-option-button:hover:not(:disabled):not(.active) {
@@ -707,7 +722,7 @@
       width: 100%;
     }
 
-    .progression-control-pair .bulk-beat-control > button,
+    .progression-control-pair .bulk-beat-control>button,
     #resetBeatsButton,
     #resetInversionsButton,
     #resetOctavesButton,
@@ -796,6 +811,11 @@
         color 0.15s ease;
     }
 
+    .diatonic-option-group {
+      position: relative;
+      flex: 0 0 auto;
+    }
+
     #bulkBeatButton:hover:not(:disabled),
     #bulkInversionButton:hover:not(:disabled),
     #bulkOctaveButton:hover:not(:disabled),
@@ -820,6 +840,22 @@
     #resetOctavesButton:active:not(:disabled),
     #resetReorderButton:active:not(:disabled) {
       background: #eaeaea;
+    }
+
+    #resetBeatsButton,
+    #resetInversionsButton,
+    #resetOctavesButton,
+    #resetReorderButton {
+      background: #f4f5f7;
+      border-color: #d8dce0;
+    }
+
+    #resetBeatsButton:hover:not(:disabled),
+    #resetInversionsButton:hover:not(:disabled),
+    #resetOctavesButton:hover:not(:disabled),
+    #resetReorderButton:hover:not(:disabled) {
+      background: #eceef1;
+      border-color: #c6cbd0;
     }
 
     #bulkBeatButton:focus-visible,
@@ -1083,9 +1119,11 @@
       position: relative;
       width: 100%;
       padding: 8px 12px;
-      border-radius: 6px;
+      border-radius: 8px;
       background: #fff;
-      border: 1px solid #ddd;
+      border: 1px solid #d0d0d0;
+      border-bottom: 2px solid #b8b8b8;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
       font-size: 16px;
       cursor: pointer;
       user-select: none;
@@ -1096,6 +1134,7 @@
       background: #333;
       color: #fff;
       border-color: #333;
+      border-bottom-color: #1a1a1a;
     }
 
     .chord-item.playing {
@@ -1418,7 +1457,8 @@
     <label for="progressionInput">コード進行を入力</label>
     <div class="input-with-clear">
       <input id="progressionInput" type="text" placeholder="C G Am F ／ I V vi IV" autocomplete="off">
-      <button type="button" id="clearInputButton" class="input-clear-button" aria-label="入力をクリア" title="入力をクリア" hidden>×</button>
+      <button type="button" id="clearInputButton" class="input-clear-button" aria-label="入力をクリア" title="入力をクリア"
+        hidden>×</button>
     </div>
 
     <p class="input-description">
@@ -1637,16 +1677,20 @@
     <div class="diatonic-section">
       <div class="diatonic-heading">
         <div class="diatonic-tabs" id="diatonicTabs" role="tablist" aria-label="コード候補の切り替え">
-          <button type="button" class="diatonic-tab active" role="tab" aria-selected="true" data-chord-bank="diatonic">ダイアトニック</button>
-          <button type="button" class="diatonic-tab" role="tab" aria-selected="false" data-chord-bank="borrowed">借用和音</button>
-          <button type="button" class="diatonic-tab" role="tab" aria-selected="false" data-chord-bank="secondary">セカンダリー</button>
+          <button type="button" class="diatonic-tab active" role="tab" aria-selected="true"
+            data-chord-bank="diatonic">ダイアトニック</button>
+          <button type="button" class="diatonic-tab" role="tab" aria-selected="false"
+            data-chord-bank="borrowed">借用和音</button>
+          <button type="button" class="diatonic-tab" role="tab" aria-selected="false"
+            data-chord-bank="secondary">セカンダリー</button>
         </div>
         <span class="diatonic-hint">クリックで試聴・コード進行へドラッグで追加</span>
       </div>
       <div class="diatonic-buttons" id="diatonicButtons"></div>
       <div class="diatonic-options" id="diatonicOptions">
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="seventh" aria-haspopup="menu" aria-expanded="false">7th ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="seventh" aria-haspopup="menu"
+            aria-expanded="false">7th ▾</button>
           <div class="diatonic-submenu" id="diatonicSeventhMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="6">6th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="6/9">6/9</button>
@@ -1663,19 +1707,25 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13">13th</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7b13">♭13</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9b13">9♭13</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(b9,#11)">7(♭9,#11)</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(b9,b13)">7(♭9,♭13)</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(#9,#11)">7(#9,#11)</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7(#9,b13)">7(#9,♭13)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="7(b9,#11)">7(♭9,#11)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="7(b9,b13)">7(♭9,♭13)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="7(#9,#11)">7(#9,#11)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="7(#9,b13)">7(#9,♭13)</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13sus4">13sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="13sus4">13sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus2">7sus2</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus2">9sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="add" aria-haspopup="menu" aria-expanded="false">Add ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="add" aria-haspopup="menu"
+            aria-expanded="false">Add ▾</button>
           <div class="diatonic-submenu" id="diatonicAddMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="add9">add9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="add11">add11</button>
@@ -1683,61 +1733,79 @@
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="maj" aria-haspopup="menu" aria-expanded="false">Maj ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="maj" aria-haspopup="menu"
+            aria-expanded="false">Maj ▾</button>
           <div class="diatonic-submenu" id="diatonicMajMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj">Maj</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7">maj7</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9">maj9</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj11">maj11</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj13">maj13</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#11">maj7#11</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj9#11">maj9#11</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7#5">maj7#5</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus4">maj7sus4</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus2">maj7sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7#11">maj7#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj9#11">maj9#11</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7#5">maj7#5</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7sus4">maj7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7sus2">maj7sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="dim" aria-haspopup="menu" aria-expanded="false">Dim ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="dim" aria-haspopup="menu"
+            aria-expanded="false">Dim ▾</button>
           <div class="diatonic-submenu" id="diatonicDimMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim">dim</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim7">dim7</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="dim(maj7)">dim(maj7)</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="m7b5">half-dim</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="dim(maj7)">dim(maj7)</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="m7b5">half-dim</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="m9b5">m9♭5</button>
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="sus" aria-haspopup="menu" aria-expanded="false">Sus ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="sus" aria-haspopup="menu"
+            aria-expanded="false">Sus ▾</button>
           <div class="diatonic-submenu" id="diatonicSusMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus4">sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="sus2">sus2</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus4">7sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus4">9sus4</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="13sus4">13sus4</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus4">maj7sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="13sus4">13sus4</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7sus4">maj7sus4</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="7sus2">7sus2</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="9sus2">9sus2</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="maj7sus2">maj7sus2</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="maj7sus2">maj7sus2</button>
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="aug" aria-haspopup="menu" aria-expanded="false">Aug ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="aug" aria-haspopup="menu"
+            aria-expanded="false">Aug ▾</button>
           <div class="diatonic-submenu" id="diatonicAugMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug">aug</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug7">aug7</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="aug9">aug9</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="augMaj7">augMaj7</button>
-            <button type="button" class="diatonic-submenu-item" role="menuitem" data-chord-suffix="augMaj9">augMaj9</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="augMaj7">augMaj7</button>
+            <button type="button" class="diatonic-submenu-item" role="menuitem"
+              data-chord-suffix="augMaj9">augMaj9</button>
           </div>
         </div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu" aria-expanded="false">Bass ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu"
+            aria-expanded="false">Bass ▾</button>
           <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
         </div>
         <div class="diatonic-options-break" aria-hidden="true"></div>
         <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="octave" aria-haspopup="menu" aria-expanded="false">Oct ▾</button>
+          <button type="button" class="diatonic-option-button" data-option-menu="octave" aria-haspopup="menu"
+            aria-expanded="false">Oct ▾</button>
           <div class="diatonic-submenu" id="diatonicOctaveMenu" role="menu" hidden>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="2">Oct +2</button>
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="1">Oct +1</button>
@@ -1782,8 +1850,8 @@
               <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
                 title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
               <div class="bulk-beat-menu" id="bulkInversionMenu" role="menu" hidden>
-                <button type="button" class="bulk-beat-option bulk-beat-option-rich" role="menuitem" data-inv-auto="true"
-                  title="前後のコードと音が近くなるよう自動調整">
+                <button type="button" class="bulk-beat-option bulk-beat-option-rich" role="menuitem"
+                  data-inv-auto="true" title="前後のコードと音が近くなるよう自動調整">
                   <span class="bulk-option-title">全コード 自動調整</span>
                   <span class="bulk-option-desc">前後のコードと音が近くなるよう自動調整</span>
                 </button>
@@ -4715,11 +4783,11 @@
           ? chords.map(chord => chord.inferredInversion || 0)
           : preserveAllBeats
             ? chords.map((chord, index) =>
-                chord.inferredInversion || beatMemory[index]?.inversion || 0
-              )
+              chord.inferredInversion || beatMemory[index]?.inversion || 0
+            )
             : chords.map((chord, index) =>
-                chord.inferredInversion || matchChordInversions(chords, beatMemory)[index] || 0
-              );
+              chord.inferredInversion || matchChordInversions(chords, beatMemory)[index] || 0
+            );
         chordOctaves = resetBeats
           ? chords.map(() => 0)
           : preserveAllBeats
@@ -5064,40 +5132,40 @@
       const definitions = selectedChordBank === "borrowed"
         ? (isMinorKey
           ? [
-              { degree: 0, quality: "", spelling: keySpelling, hint: "I（同主長調・ピカルディ）" },
-              { degree: 5, quality: "", spelling: keySpelling, hint: "IV（ドリアン借用）" },
-              { degree: 7, quality: "", spelling: keySpelling, hint: "V（ハーモニックマイナー）" },
-              { degree: 1, quality: "", spelling: "flat", hint: "♭II（ナポリタン）" },
-              { degree: 9, quality: "m", spelling: "sharp", hint: "VIm（同主長調借用）" },
-              { degree: 4, quality: "m", spelling: "sharp", hint: "IIIm（同主長調借用）" }
-            ]
+            { degree: 0, quality: "", spelling: keySpelling, hint: "I（同主長調・ピカルディ）" },
+            { degree: 5, quality: "", spelling: keySpelling, hint: "IV（ドリアン借用）" },
+            { degree: 7, quality: "", spelling: keySpelling, hint: "V（ハーモニックマイナー）" },
+            { degree: 1, quality: "", spelling: "flat", hint: "♭II（ナポリタン）" },
+            { degree: 9, quality: "m", spelling: "sharp", hint: "VIm（同主長調借用）" },
+            { degree: 4, quality: "m", spelling: "sharp", hint: "IIIm（同主長調借用）" }
+          ]
           : [
-              { degree: 5, quality: "m", spelling: keySpelling, hint: "IVm（サブドミナントマイナー）" },
-              { degree: 10, quality: "", spelling: "flat", hint: "♭VII（同主短調借用）" },
-              { degree: 8, quality: "", spelling: "flat", hint: "♭VI（同主短調借用）" },
-              { degree: 3, quality: "", spelling: "flat", hint: "♭III（同主短調借用）" },
-              { degree: 1, quality: "", spelling: "flat", hint: "♭II（ナポリタン・裏コード系）" },
-              { degree: 7, quality: "m", spelling: keySpelling, hint: "Vm（同主短調借用）" },
-              { degree: 2, quality: "m7b5", spelling: keySpelling, hint: "IIm7♭5（同主短調借用）" }
-            ])
+            { degree: 5, quality: "m", spelling: keySpelling, hint: "IVm（サブドミナントマイナー）" },
+            { degree: 10, quality: "", spelling: "flat", hint: "♭VII（同主短調借用）" },
+            { degree: 8, quality: "", spelling: "flat", hint: "♭VI（同主短調借用）" },
+            { degree: 3, quality: "", spelling: "flat", hint: "♭III（同主短調借用）" },
+            { degree: 1, quality: "", spelling: "flat", hint: "♭II（ナポリタン・裏コード系）" },
+            { degree: 7, quality: "m", spelling: keySpelling, hint: "Vm（同主短調借用）" },
+            { degree: 2, quality: "m7b5", spelling: keySpelling, hint: "IIm7♭5（同主短調借用）" }
+          ])
         : (isMinorKey
           ? [
-              { degree: 7, quality: "7", spelling: keySpelling, hint: "V7（Iへ進行）" },
-              { degree: 0, quality: "7", spelling: keySpelling, hint: "V7/IV（IVmへ進行）" },
-              { degree: 2, quality: "7", spelling: keySpelling, hint: "V7/V（Vへ進行）" },
-              { degree: 3, quality: "7", spelling: keySpelling, hint: "V7/VI（♭VIへ進行）" },
-              { degree: 5, quality: "7", spelling: keySpelling, hint: "V7/VII（♭VIIへ進行）" },
-              { degree: 10, quality: "7", spelling: "flat", hint: "V7/III（♭IIIへ進行）" },
-              { degree: 1, quality: "7", spelling: "flat", hint: "subV7/I（V7の裏コード）" }
-            ]
+            { degree: 7, quality: "7", spelling: keySpelling, hint: "V7（Iへ進行）" },
+            { degree: 0, quality: "7", spelling: keySpelling, hint: "V7/IV（IVmへ進行）" },
+            { degree: 2, quality: "7", spelling: keySpelling, hint: "V7/V（Vへ進行）" },
+            { degree: 3, quality: "7", spelling: keySpelling, hint: "V7/VI（♭VIへ進行）" },
+            { degree: 5, quality: "7", spelling: keySpelling, hint: "V7/VII（♭VIIへ進行）" },
+            { degree: 10, quality: "7", spelling: "flat", hint: "V7/III（♭IIIへ進行）" },
+            { degree: 1, quality: "7", spelling: "flat", hint: "subV7/I（V7の裏コード）" }
+          ]
           : [
-              { degree: 0, quality: "7", spelling: keySpelling, hint: "V7/IV（IVへ進行）" },
-              { degree: 2, quality: "7", spelling: keySpelling, hint: "V7/V（Vへ進行）" },
-              { degree: 4, quality: "7", spelling: keySpelling, hint: "V7/VI（VImへ進行）" },
-              { degree: 9, quality: "7", spelling: keySpelling, hint: "V7/II（IImへ進行）" },
-              { degree: 11, quality: "7", spelling: keySpelling, hint: "V7/III（IIImへ進行）" },
-              { degree: 1, quality: "7", spelling: "flat", hint: "subV7/I（V7の裏コード）" }
-            ]);
+            { degree: 0, quality: "7", spelling: keySpelling, hint: "V7/IV（IVへ進行）" },
+            { degree: 2, quality: "7", spelling: keySpelling, hint: "V7/V（Vへ進行）" },
+            { degree: 4, quality: "7", spelling: keySpelling, hint: "V7/VI（VImへ進行）" },
+            { degree: 9, quality: "7", spelling: keySpelling, hint: "V7/II（IImへ進行）" },
+            { degree: 11, quality: "7", spelling: keySpelling, hint: "V7/III（IIImへ進行）" },
+            { degree: 1, quality: "7", spelling: "flat", hint: "subV7/I（V7の裏コード）" }
+          ]);
 
       return definitions.map(def =>
         createBankChordEntry(
