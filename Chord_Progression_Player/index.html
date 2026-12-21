@@ -1397,7 +1397,7 @@
       .progression-title-col {
         order: 1;
         display: grid;
-        grid-template-columns: 1fr 1.12fr 1.38fr;
+        grid-template-columns: 1fr 1.38fr 1.12fr;
         align-items: center;
         gap: 4px;
         width: 100%;
@@ -1420,7 +1420,7 @@
       .progression-bulk-controls {
         order: 2;
         display: grid;
-        grid-template-columns: 1fr 1.12fr 1.38fr;
+        grid-template-columns: 1fr 1.38fr 1.12fr;
         width: 100%;
         flex-basis: 100%;
         gap: 4px;
@@ -1821,11 +1821,6 @@
               data-chord-suffix="augMaj9">augMaj9</button>
           </div>
         </div>
-        <div class="diatonic-option-group">
-          <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu"
-            aria-expanded="false">Bass ▾</button>
-          <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
-        </div>
         <div class="diatonic-options-break" aria-hidden="true"></div>
         <div class="diatonic-option-group">
           <button type="button" class="diatonic-option-button" data-option-menu="octave" aria-haspopup="menu"
@@ -1837,8 +1832,13 @@
             <button type="button" class="diatonic-submenu-item" role="menuitem" data-option-octave="-2">Oct -2</button>
           </div>
         </div>
+        <div class="diatonic-option-group">
+          <button type="button" class="diatonic-option-button" data-option-menu="bass" aria-haspopup="menu"
+            aria-expanded="false">Bass ▾</button>
+          <div class="diatonic-submenu" id="diatonicBassMenu" role="menu" hidden></div>
+        </div>
         <button type="button" class="diatonic-option-button diatonic-option-reset" data-option-reset="true" disabled
-          title="選択中のコード装飾（7th〜Oct）をすべて解除">一括解除</button>
+          title="選択中のコード装飾（7th〜Bass）をすべて解除">一括解除</button>
       </div>
     </div>
 
@@ -1870,6 +1870,24 @@
             <button type="button" id="resetBeatsButton" disabled title="全てのコードを4拍（初期拍数）に戻す">拍数リセット</button>
           </div>
           <div class="progression-control-pair">
+            <div class="bulk-beat-control" id="bulkOctaveControl">
+              <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
+                title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
+              <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
+                <div class="bulk-menu-section-label">同じオクターブに揃える</div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">全コード Oct +2</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">全コード Oct +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">全コード Oct -1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">全コード Oct -2</button>
+                <div class="bulk-beat-divider" role="separator"></div>
+                <div class="bulk-menu-section-label">現在から増減</div>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">全コード +1</button>
+                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">全コード -1</button>
+              </div>
+            </div>
+            <button type="button" id="resetOctavesButton" disabled title="全てのコードのオクターブを標準に戻す">オクターブリセット</button>
+          </div>
+          <div class="progression-control-pair">
             <div class="bulk-beat-control" id="bulkInversionControl">
               <button type="button" id="bulkInversionButton" disabled aria-haspopup="menu" aria-expanded="false"
                 title="全コードの転回形をまとめて変更">転回形一括変更 ▾</button>
@@ -1894,24 +1912,6 @@
               </div>
             </div>
             <button type="button" id="resetInversionsButton" disabled title="全てのコードの転回形を基本形に戻す">転回形リセット</button>
-          </div>
-          <div class="progression-control-pair">
-            <div class="bulk-beat-control" id="bulkOctaveControl">
-              <button type="button" id="bulkOctaveButton" disabled aria-haspopup="menu" aria-expanded="false"
-                title="全コードのオクターブをまとめて変更">オクターブ一括変更 ▾</button>
-              <div class="bulk-beat-menu" id="bulkOctaveMenu" role="menu" hidden>
-                <div class="bulk-menu-section-label">同じオクターブに揃える</div>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="2">全コード Oct +2</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="1">全コード Oct +1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-1">全コード Oct -1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-set="-2">全コード Oct -2</button>
-                <div class="bulk-beat-divider" role="separator"></div>
-                <div class="bulk-menu-section-label">現在から増減</div>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="1">全コード +1</button>
-                <button type="button" class="bulk-beat-option" role="menuitem" data-oct-delta="-1">全コード -1</button>
-              </div>
-            </div>
-            <button type="button" id="resetOctavesButton" disabled title="全てのコードのオクターブを標準に戻す">オクターブリセット</button>
           </div>
         </div>
       </div>
@@ -4812,7 +4812,7 @@
         octRow.className = "chord-control-row";
         octRow.append(octDown, octLabel, octUp);
 
-        controls.append(beatRow, invRow, octRow);
+        controls.append(beatRow, octRow, invRow);
         card.appendChild(controls);
         display.appendChild(card);
       });
