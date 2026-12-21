@@ -3432,8 +3432,30 @@
       return getNoteName(parsed.root + semitones, noteSpelling);
     }
 
+    const JAPANESE_NOTE_MAP = {
+      "は": "C", "ハ": "C",
+      "に": "D", "ニ": "D",
+      "ほ": "E", "ホ": "E",
+      "へ": "F", "ヘ": "F",
+      "と": "G", "ト": "G",
+      "い": "A", "イ": "A",
+      "ろ": "B", "ロ": "B",
+      "ど": "C", "ド": "C",
+      "れ": "D", "レ": "D",
+      "み": "E", "ミ": "E",
+      "ふぁ": "F", "ファ": "F",
+      "そ": "G", "ソ": "G",
+      "ら": "A", "ラ": "A",
+      "し": "B", "シ": "B"
+    };
+
     function normalizeInputToken(token) {
       return token
+        .replace(/(嬰|変)?(ふぁ|ファ|[はにほへといろハニホヘトイロどれみそらしドレミソラシ])/g, (_, acc, note) => {
+          const base = JAPANESE_NOTE_MAP[note] || note;
+          const accidental = acc === "嬰" ? "#" : acc === "変" ? "b" : "";
+          return base + accidental;
+        })
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch =>
           String.fromCharCode(ch.charCodeAt(0) - 0xfee0)
         )
