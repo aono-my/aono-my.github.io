@@ -3465,6 +3465,7 @@
         .replace(/（/g, "(")
         .replace(/）/g, ")")
         .replace(/[，、]/g, ",")
+        .replace(/(^|\/)[Hh]/g, "$1B")
         .trim();
     }
 
