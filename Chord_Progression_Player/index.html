@@ -88,11 +88,19 @@
     }
 
     .input-suggestions {
-      display: flex;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 30;
+      display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
+      padding: 5px 6px;
+      border: 1px solid #d4d4d4;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     }
 
     .input-suggestions[hidden] {
@@ -112,13 +120,18 @@
       cursor: pointer;
       transition:
         background 0.15s ease,
-        border-color 0.15s ease;
+        border-color 0.15s ease,
+        color 0.15s ease;
     }
 
     .input-suggestion-chip:hover {
       background: #e6f8fc;
       border-color: #80d8e8;
       color: #16434c;
+    }
+
+    .input-suggestion-chip:active {
+      background: #d5f2f9;
     }
 
     .input-description {
@@ -1519,8 +1532,8 @@
       <input id="progressionInput" type="text" placeholder="C G Am F ／ I V vi IV" autocomplete="off">
       <button type="button" id="clearInputButton" class="input-clear-button" aria-label="入力をクリア" title="入力をクリア"
         hidden>×</button>
+      <div class="input-suggestions" id="inputSuggestions" hidden></div>
     </div>
-    <div class="input-suggestions" id="inputSuggestions" hidden></div>
 
     <p class="input-description">
       ※ アルファベット、ローマ数字の両方の入力に対応。
