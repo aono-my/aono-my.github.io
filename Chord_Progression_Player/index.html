@@ -1252,9 +1252,11 @@
     #noteDisplay {
       width: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 42px;
+      gap: 3px;
+      min-height: 46px;
     }
 
     .instrument-section {
@@ -1276,6 +1278,20 @@
       letter-spacing: 1px;
       color: #333;
       text-align: center;
+    }
+
+    .degree-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    .degree-name-label {
+      font-weight: 500;
+      color: #888;
+      margin-right: 4px;
     }
 
     .instrument-visual {
@@ -3828,7 +3844,43 @@
       同じ音名が重複する場合は1つにまとめる。
     */
 
-    function renderNoteNames(notes, spelling) {
+    const DEGREE_LABELS_SHARP = [
+      "I", "♭II", "II", "♭III", "III", "IV",
+      "♯IV", "V", "♭VI", "VI", "♭VII", "VII"
+    ];
+    const DEGREE_LABELS_FLAT = [
+      "I", "♭II", "II", "♭III", "III", "IV",
+      "♭V", "V", "♭VI", "VI", "♭VII", "VII"
+    ];
+
+    function getDegreeLabel(semitoneOffset, spelling = "sharp") {
+      const idx = ((semitoneOffset % 12) + 12) % 12;
+      return spelling === "flat"
+        ? DEGREE_LABELS_FLAT[idx]
+        : DEGREE_LABELS_SHARP[idx];
+    }
+
+    function formatDegreeName(chord, inversion = 0) {
+      if (!chord) return "";
+      const { root: keyRoot } = getKeyInfo();
+      const displayName = getDisplayChordName(chord, inversion);
+      const match = displayName.match(/^([A-G][#b]?)(.*?)(?:\/([A-G][#b]?))?$/);
+      const suffixPart = match ? match[2] : "";
+      const bassPart = match ? match[3] : "";
+
+      const rootDegree = getDegreeLabel(chord.root - keyRoot, chord.spelling);
+      if (bassPart) {
+        const bassNote = normalizeNote(bassPart);
+        if (bassNote !== null) {
+          const bassSpelling = bassPart.includes("b") ? "flat" : chord.spelling;
+          const bassDegree = getDegreeLabel(bassNote - keyRoot, bassSpelling);
+          return `${rootDegree}${suffixPart}/${bassDegree}`;
+        }
+      }
+      return `${rootDegree}${suffixPart}`;
+    }
+
+    function renderNoteNames(notes, spelling, chord = null, inversion = 0) {
       const noteNames = [
         ...new Set(
           notes.map(midi => getNoteName(midi, spelling))
@@ -3838,8 +3890,21 @@
       const text = document.createElement("div");
       text.className = "note-names";
       text.textContent = noteNames.join("・");
-
       noteDisplay.appendChild(text);
+
+      if (chord) {
+        const degreeText = formatDegreeName(chord, inversion);
+        if (degreeText) {
+          const degreeEl = document.createElement("div");
+          degreeEl.className = "degree-name";
+          const labelSpan = document.createElement("span");
+          labelSpan.className = "degree-name-label";
+          labelSpan.textContent = "ディグリー:";
+          degreeEl.appendChild(labelSpan);
+          degreeEl.appendChild(document.createTextNode(degreeText));
+          noteDisplay.appendChild(degreeEl);
+        }
+      }
     }
 
     /*
@@ -4269,7 +4334,7 @@
       const spelling = chord?.spelling || "sharp";
 
       if (chord) {
-        renderNoteNames(notes, spelling);
+        renderNoteNames(notes, spelling, chord, inversion);
       }
 
       if (instrumentSelect.value === "acoustic_grand_piano") {
