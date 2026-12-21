@@ -103,6 +103,14 @@
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     }
 
+    .input-suggestions-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #777;
+      white-space: nowrap;
+      margin-right: 2px;
+    }
+
     .input-suggestions[hidden] {
       display: none;
     }
@@ -5970,6 +5978,20 @@
       return { rawToken, tokenStart, cursorPos, beforeCursor, afterCursor };
     }
 
+    const OPTION_SUGGESTION_SUFFIXES = [
+      "m", "6", "6/9", "7", "7b9", "7#9", "7b5", "7#5", "9", "9#9",
+      "11", "7#11", "9#11", "13", "7b13", "9b13",
+      "7(b9,#11)", "7(b9,b13)", "7(#9,#11)", "7(#9,b13)",
+      "7sus4", "9sus4", "13sus4", "7sus2", "9sus2",
+      "add9", "add11", "add13",
+      "maj7", "maj9", "maj11", "maj13", "maj7#11", "maj9#11", "maj7#5",
+      "maj7sus4", "maj7sus2",
+      "dim", "dim7", "dim(maj7)", "m7b5", "m9b5",
+      "m6", "m7", "m9", "m11", "m13", "mMaj7", "mMaj9",
+      "sus4", "sus2",
+      "aug", "aug7", "aug9", "augMaj7", "augMaj9"
+    ];
+
     function buildSuffixSuggestions(prefix, suffix, isMinorBase = false) {
       const lowerSuffix = suffix.toLowerCase();
 
@@ -5998,8 +6020,19 @@
         "9": [`${prefix}9sus4`]
       };
 
-      const candidates = map[lowerSuffix] || [];
-      return candidates.filter(c => c !== prefix + suffix);
+      if (Object.prototype.hasOwnProperty.call(map, lowerSuffix)) {
+        return map[lowerSuffix].filter(c => c !== prefix + suffix);
+      }
+
+      const prefixMatches = OPTION_SUGGESTION_SUFFIXES
+        .filter(item =>
+          item.toLowerCase().startsWith(lowerSuffix) &&
+          item.toLowerCase() !== lowerSuffix
+        )
+        .slice(0, 2)
+        .map(item => `${prefix}${item}`);
+
+      return prefixMatches;
     }
 
     function getChordSuggestionsForToken(rawToken) {
@@ -6058,6 +6091,10 @@
       }
 
       inputSuggestions.innerHTML = "";
+      const label = document.createElement("span");
+      label.className = "input-suggestions-label";
+      label.textContent = "入力候補:";
+      inputSuggestions.appendChild(label);
       suggestions.forEach(suggestion => {
         const chip = document.createElement("button");
         chip.type = "button";
