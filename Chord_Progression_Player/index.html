@@ -3233,10 +3233,10 @@
         suffix = suffix.replace(/^(?:aug|\+)/i, "");
       }
 
-      if (/^m(?:maj|M)(?=\d)/.test(suffix)) {
+      if (/^m(?:[Mm]aj|M)(?=\d)/.test(suffix)) {
         isMinor = true;
         isMajorSeventh = true;
-        suffix = suffix.replace(/^m(?:maj|M)/, "");
+        suffix = suffix.replace(/^m(?:[Mm]aj|M)/, "");
       } else if (/^(?:maj)+(?=(?:7|9|11|13))/i.test(suffix)) {
         isMajorSeventh = true;
         suffix = suffix.replace(/^(?:maj)+/i, "");
