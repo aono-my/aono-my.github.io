@@ -1284,15 +1284,9 @@
     .degree-name {
       font-size: 12px;
       font-weight: 600;
-      color: #555;
+      color: #666;
       text-align: center;
       letter-spacing: 0.3px;
-    }
-
-    .degree-name-label {
-      font-weight: 500;
-      color: #888;
-      margin-right: 4px;
     }
 
     .instrument-visual {
@@ -3898,11 +3892,7 @@
         if (degreeText) {
           const degreeEl = document.createElement("div");
           degreeEl.className = "degree-name";
-          const labelSpan = document.createElement("span");
-          labelSpan.className = "degree-name-label";
-          labelSpan.textContent = "ディグリー:";
-          degreeEl.appendChild(labelSpan);
-          degreeEl.appendChild(document.createTextNode(degreeText));
+          degreeEl.textContent = degreeText;
           noteDisplay.appendChild(degreeEl);
         }
       }
