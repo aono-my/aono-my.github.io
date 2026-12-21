@@ -4317,7 +4317,7 @@
         : previewDiatonicChord;
       const inversion = selectedChordIndex >= 0
         ? chordInversions[selectedChordIndex] || 0
-        : 0;
+        : previewDiatonicChord?.inferredInversion || 0;
       const octave = selectedChordIndex >= 0
         ? chordOctaves[selectedChordIndex] || 0
         : previewDiatonicOctave;
@@ -5668,7 +5668,7 @@
           playChord(
             entry.chord,
             getChordPreviewDuration(getDefaultBeats()),
-            0,
+            entry.chord?.inferredInversion || 0,
             selectedDiatonicOctave
           );
         }
