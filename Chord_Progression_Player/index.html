@@ -87,6 +87,40 @@
       color: #333;
     }
 
+    .input-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .input-suggestions[hidden] {
+      display: none;
+    }
+
+    .input-suggestion-chip {
+      flex: 0 0 auto;
+      padding: 4px 10px;
+      border: 1px solid #d8dce0;
+      border-radius: 6px;
+      background: #f4f5f7;
+      color: #333;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+    }
+
+    .input-suggestion-chip:hover {
+      background: #e6f8fc;
+      border-color: #80d8e8;
+      color: #16434c;
+    }
+
     .input-description {
       font-size: 11px;
       font-weight: 400;
@@ -1486,6 +1520,7 @@
       <button type="button" id="clearInputButton" class="input-clear-button" aria-label="入力をクリア" title="入力をクリア"
         hidden>×</button>
     </div>
+    <div class="input-suggestions" id="inputSuggestions" hidden></div>
 
     <p class="input-description">
       ※ アルファベット、ローマ数字の両方の入力に対応。
@@ -1972,7 +2007,7 @@
 
       <div id="errorMessage" role="alert" aria-live="polite"></div>
 
-      <div class="version">Ver.1.2.8</div>
+      <div class="version">Ver.1.2.9</div>
     </div>
 
   </div>
@@ -2059,6 +2094,7 @@
     };
 
     const input = document.getElementById("progressionInput");
+    const inputSuggestions = document.getElementById("inputSuggestions");
     const clearInputButton = document.getElementById("clearInputButton");
     const keySelect = document.getElementById("keySelect");
     const scaleSelect = document.getElementById("scaleSelect");
@@ -3104,6 +3140,7 @@
       updateDiatonicOptionStates();
       if (editingLocked) {
         closeDiatonicSubmenus();
+        if (inputSuggestions) inputSuggestions.hidden = true;
       }
       playButton.disabled = !hasInput || isPlaying;
       stopButton.disabled = !isPlaying;
@@ -5901,6 +5938,146 @@
       }
     });
 
+    function getActiveInputTokenContext() {
+      if (isPlaying || document.activeElement !== input) return null;
+
+      const value = input.value;
+      const cursorPos = input.selectionStart ?? value.length;
+      if ((input.selectionEnd ?? cursorPos) !== cursorPos) return null;
+
+      const beforeCursor = value.slice(0, cursorPos);
+      const afterCursor = value.slice(cursorPos);
+      if (afterCursor !== "" && !/^[\s,、，]/.test(afterCursor)) return null;
+
+      const match = beforeCursor.match(/([^\s,、，]+)$/);
+      if (!match) return null;
+
+      const rawToken = match[1];
+      const tokenStart = cursorPos - rawToken.length;
+      return { rawToken, tokenStart, cursorPos, beforeCursor, afterCursor };
+    }
+
+    function buildSuffixSuggestions(prefix, suffix, isMinorBase = false) {
+      const lowerSuffix = suffix.toLowerCase();
+
+      const map = {
+        "": isMinorBase
+          ? [`${prefix}7`, `${prefix}m7b5`]
+          : [`${prefix}m`, `${prefix}7`],
+        "m": [`${prefix}maj7`, `${prefix}m7`],
+        "s": [`${prefix}sus4`, `${prefix}sus2`],
+        "su": [`${prefix}sus4`, `${prefix}sus2`],
+        "sus": [`${prefix}sus4`, `${prefix}sus2`],
+        "d": [`${prefix}dim`, `${prefix}dim7`],
+        "di": [`${prefix}dim`, `${prefix}dim7`],
+        "dim": [`${prefix}dim7`, `${prefix}m7b5`],
+        "a": [`${prefix}add9`, `${prefix}aug`],
+        "ad": [`${prefix}add9`, `${prefix}add11`],
+        "add": [`${prefix}add9`, `${prefix}add11`],
+        "au": [`${prefix}aug`, `${prefix}aug7`],
+        "aug": [`${prefix}aug7`, `${prefix}augMaj7`],
+        "ma": [`${prefix}maj7`, `${prefix}maj9`],
+        "maj": [`${prefix}maj7`, `${prefix}maj9`],
+        "7": [`${prefix}7sus4`, `${prefix}7b9`],
+        "m7": [`${prefix}m7b5`, `${prefix}m9`],
+        "maj7": [`${prefix}maj9`, `${prefix}maj7#11`],
+        "6": [`${prefix}6/9`],
+        "9": [`${prefix}9sus4`]
+      };
+
+      const candidates = map[lowerSuffix] || [];
+      return candidates.filter(c => c !== prefix + suffix);
+    }
+
+    function getChordSuggestionsForToken(rawToken) {
+      const normalized = normalizeInputToken(rawToken);
+      if (!normalized || normalized.includes("/") || normalized.includes("(")) {
+        return [];
+      }
+
+      const alphaMatch = normalized.match(/^([A-Ga-g])([#b]?)(.*)$/);
+      if (alphaMatch) {
+        const root = alphaMatch[1].toUpperCase() + alphaMatch[2];
+        return buildSuffixSuggestions(root, alphaMatch[3], false);
+      }
+
+      const romanBase = parseRomanBase(normalized);
+      if (romanBase) {
+        const romanPrefix = normalized.slice(
+          0,
+          normalized.length - romanBase.suffix.length
+        );
+        return buildSuffixSuggestions(
+          romanPrefix,
+          romanBase.suffix,
+          romanBase.isLower
+        );
+      }
+
+      const arabicMatch = normalized.match(/^([1-7])(.*)$/);
+      if (arabicMatch) {
+        const degree = Number(arabicMatch[1]);
+        const triad = getScaleDegreeTriad(degree);
+        const isMinorDegree = triad[1] === 3;
+        return buildSuffixSuggestions(
+          arabicMatch[1],
+          arabicMatch[2],
+          isMinorDegree
+        );
+      }
+
+      return [];
+    }
+
+    function renderInputSuggestions() {
+      const ctx = getActiveInputTokenContext();
+      if (!ctx) {
+        inputSuggestions.innerHTML = "";
+        inputSuggestions.hidden = true;
+        return;
+      }
+
+      const suggestions = getChordSuggestionsForToken(ctx.rawToken);
+      if (suggestions.length === 0) {
+        inputSuggestions.innerHTML = "";
+        inputSuggestions.hidden = true;
+        return;
+      }
+
+      inputSuggestions.innerHTML = "";
+      suggestions.forEach(suggestion => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "input-suggestion-chip";
+        chip.textContent = suggestion;
+        chip.addEventListener("mousedown", event => {
+          event.preventDefault();
+        });
+        chip.addEventListener("click", () => {
+          const latestCtx = getActiveInputTokenContext();
+          if (!latestCtx) return;
+
+          const needsSpace = !/^\s/.test(latestCtx.afterCursor);
+          const inserted = suggestion + (needsSpace ? " " : "");
+          const nextValue =
+            input.value.slice(0, latestCtx.tokenStart) +
+            inserted +
+            latestCtx.afterCursor;
+          const nextCursor = latestCtx.tokenStart + inserted.length;
+
+          selectedPopularId = null;
+          input.value = nextValue;
+          input.focus();
+          input.setSelectionRange(nextCursor, nextCursor);
+          renderProgression();
+          updateButtonState();
+          renderInputSuggestions();
+        });
+        inputSuggestions.appendChild(chip);
+      });
+      inputSuggestions.hidden = false;
+    }
+
     input.addEventListener("input", () => {
       selectedPopularId = null;
 
@@ -5910,6 +6087,14 @@
 
       renderProgression();
       updateButtonState();
+      renderInputSuggestions();
+    });
+
+    input.addEventListener("keyup", renderInputSuggestions);
+    input.addEventListener("click", renderInputSuggestions);
+    input.addEventListener("blur", () => {
+      inputSuggestions.innerHTML = "";
+      inputSuggestions.hidden = true;
     });
 
     popularButtons.forEach(button => {
