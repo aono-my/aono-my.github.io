@@ -1344,6 +1344,11 @@
       letter-spacing: 0.3px;
     }
 
+    .degree-function {
+      font-weight: 500;
+      color: #888;
+    }
+
     .instrument-visual {
       display: block;
       width: 100%;
@@ -3958,6 +3963,73 @@
       return `${rootDegree}${suffixPart}`;
     }
 
+    function getChordFunctionLabel(chord) {
+      if (!chord) return "";
+      const { root: keyRoot, scale } = getKeyInfo();
+      const offset = ((chord.root - keyRoot) % 12 + 12) % 12;
+      const isMinorKey = scale.includes(3) && !scale.includes(4);
+      const intervals = chord.intervals || [];
+      const hasMinor3rd = intervals.includes(3);
+      const hasMajor3rd = intervals.includes(4);
+      const hasDim5th = intervals.includes(6) && !intervals.includes(7);
+      const hasFlat7 = intervals.includes(10);
+
+      if (!isMinorKey) {
+        if (offset === 0) {
+          if (hasMajor3rd && hasFlat7 && !hasDim5th) return "セカンダリードミナント";
+          return "トニック";
+        }
+        if (offset === 1) {
+          if (hasMajor3rd && hasFlat7) return "裏コード";
+          return "サブドミナントマイナー";
+        }
+        if (offset === 2) {
+          if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+          if (hasMinor3rd) return "サブドミナント";
+        }
+        if (offset === 4) {
+          if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+          if (hasMinor3rd) return "トニック";
+        }
+        if (offset === 5) {
+          if (hasMinor3rd) return "サブドミナントマイナー";
+          return "サブドミナント";
+        }
+        if (offset === 7) return "ドミナント";
+        if (offset === 8 || offset === 10) {
+          if (hasMajor3rd) return "サブドミナントマイナー";
+        }
+        if (offset === 9) {
+          if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+          if (hasMinor3rd) return "トニック";
+        }
+        if (offset === 11) {
+          if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+          if (hasDim5th) return "ドミナント";
+        }
+        return "";
+      }
+
+      if (offset === 0) return "トニック";
+      if (offset === 1 && hasMajor3rd && hasFlat7) return "裏コード";
+      if (offset === 2) {
+        if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+        return "サブドミナント";
+      }
+      if (offset === 3) {
+        if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+        return "トニック";
+      }
+      if (offset === 5) {
+        if (hasMajor3rd && hasFlat7) return "セカンダリードミナント";
+        return "サブドミナント";
+      }
+      if (offset === 7) return "ドミナント";
+      if (offset === 8) return "トニック";
+      if (offset === 10) return "ドミナント";
+      return "";
+    }
+
     function renderNoteNames(notes, spelling, chord = null, inversion = 0) {
       const noteNames = [
         ...new Set(
@@ -3975,7 +4047,14 @@
         if (degreeText) {
           const degreeEl = document.createElement("div");
           degreeEl.className = "degree-name";
-          degreeEl.textContent = degreeText;
+          degreeEl.appendChild(document.createTextNode(degreeText));
+          const funcLabel = getChordFunctionLabel(chord);
+          if (funcLabel) {
+            const funcSpan = document.createElement("span");
+            funcSpan.className = "degree-function";
+            funcSpan.textContent = `\u3000${funcLabel}`;
+            degreeEl.appendChild(funcSpan);
+          }
           noteDisplay.appendChild(degreeEl);
         }
       }
