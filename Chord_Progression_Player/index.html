@@ -4031,9 +4031,18 @@
     }
 
     function renderNoteNames(notes, spelling, chord = null, inversion = 0) {
+      const displayNotes = (
+        includeBassCheckbox.checked &&
+        chord &&
+        chord.bass === chord.root &&
+        notes.length > 1
+      )
+        ? notes.slice(1)
+        : notes;
+
       const noteNames = [
         ...new Set(
-          notes.map(midi => getNoteName(midi, spelling))
+          displayNotes.map(midi => getNoteName(midi, spelling))
         )
       ];
 
